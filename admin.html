@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11 Cart — Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#132821; --bg:#F3F5F3; --surface:#FFFFFF;
+    --teal:#1F5C52; --teal-dark:#123B34; --marigold:#FFB627; --coral:#FF6B54;
+    --line:rgba(19,40,33,0.12); --danger:#D64545; --shadow:0 8px 20px rgba(19,40,33,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:'Work Sans',sans-serif; }
+  h1,h2,h3{ font-family:'Baloo 2',sans-serif; font-weight:700; margin:0; }
+  .mono{ font-family:'Space Mono',monospace; }
+  button{ font-family:'Work Sans'; cursor:pointer; }
+
+  .topbar{
+    background:var(--teal-dark); color:#fff; padding:16px 28px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  }
+  .topbar .brand{ font-family:'Baloo 2'; font-weight:800; font-size:19px; display:flex; align-items:center; gap:8px; }
+  .topbar .brand .dot{ width:9px;height:9px;border-radius:50%;background:var(--marigold); }
+  .topbar .sub{ font-size:12.5px; opacity:0.7; font-family:'Space Mono'; }
+  .topbar .actions{ display:flex; gap:10px; flex-wrap:wrap; }
+  .btn{
+    border:none; border-radius:10px; padding:10px 16px; font-weight:600; font-size:13.5px;
+    transition:transform .08s ease; display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn-primary{ background:var(--marigold); color:var(--teal-dark); }
+  .btn-outline{ background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.35); }
+  .btn-outline:hover{ background:rgba(255,255,255,0.2); }
+  .btn-danger{ background:var(--danger); color:#fff; }
+  .btn-ghost{ background:transparent; color:var(--teal); border:1px solid var(--line); }
+  .btn-sm{ padding:6px 11px; font-size:12px; border-radius:8px; }
+
+  .wrap{ max-width:1300px; margin:0 auto; padding:24px 28px 80px; }
+
+  .stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:22px; }
+  .stat{ background:var(--surface); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); }
+  .stat .n{ font-family:'Space Mono'; font-size:24px; font-weight:700; color:var(--teal); }
+  .stat .l{ font-size:12px; opacity:0.6; text-transform:uppercase; letter-spacing:0.06em; margin-top:2px; }
+
+  .toolbar{
+    display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .toolbar-left{ display:flex; gap:10px; flex-wrap:wrap; flex:1; }
+  .search-box{
+    position:relative; flex:1; min-width:200px; max-width:340px;
+  }
+  .search-box input{
+    width:100%; padding:9px 14px; border-radius:10px; border:1px solid var(--line);
+    font-size:13.5px; outline:none; background:var(--surface);
+  }
+  select{
+    padding:9px 12px; border-radius:10px; border:1px solid var(--line); font-size:13.5px;
+    background:var(--surface); font-family:'Work Sans';
+  }
+
+  table{ width:100%; border-collapse:collapse; background:var(--surface); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); }
+  thead th{
+    text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:0.05em;
+    color:rgba(19,40,33,0.55); padding:12px 14px; background:#F8F9F7; border-bottom:1px solid var(--line);
+  }
+  tbody td{ padding:10px 14px; border-bottom:1px solid var(--line); font-size:13.5px; vertical-align:middle; }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr:hover{ background:#FAFBF9; }
+  .thumb{ width:44px; height:44px; border-radius:8px; object-fit:cover; background:#eee; }
+  .name-cell{ font-weight:600; max-width:260px; }
+  .name-cell .cat{ font-weight:400; font-size:11.5px; opacity:0.55; }
+  .price-cell .old{ text-decoration:line-through; opacity:0.45; font-size:11.5px; margin-left:6px; }
+  .status-chip{
+    font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px; cursor:pointer; border:none;
+    font-family:'Space Mono';
+  }
+  .status-show{ background:#DFF3E6; color:#1F7A45; }
+  .status-hide{ background:#F3E0DF; color:#B23B2E; }
+  .row-actions{ display:flex; gap:6px; }
+  .empty-row td{ text-align:center; padding:50px 20px; opacity:0.55; font-family:'Baloo 2'; }
+
+  /* Modal */
+  .overlay{
+    position:fixed; inset:0; background:rgba(19,40,33,0.45); display:none;
+    align-items:flex-start; justify-content:center; padding:40px 16px; overflow-y:auto; z-index:100;
+  }
+  .overlay.open{ display:flex; }
+  .modal{
+    background:var(--surface); border-radius:18px; max-width:640px; width:100%;
+    padding:26px 28px 28px; box-shadow:0 20px 50px rgba(0,0,0,0.25);
+  }
+  .modal h2{ margin-bottom:4px; }
+  .modal .modal-sub{ font-size:12.5px; opacity:0.55; margin-bottom:18px; }
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .form-grid .full{ grid-column:1/-1; }
+  label{ font-size:12px; font-weight:600; opacity:0.75; display:block; margin-bottom:5px; }
+  input[type=text], input[type=number], input[type=url], textarea, .form-grid select{
+    width:100%; padding:9px 12px; border-radius:9px; border:1px solid var(--line);
+    font-size:13.5px; font-family:'Work Sans'; outline:none;
+  }
+  input:focus, textarea:focus, select:focus{ border-color:var(--teal); }
+  textarea{ resize:vertical; min-height:70px; }
+  .modal-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:22px; }
+  .field-note{ font-size:11px; opacity:0.5; margin-top:12px; }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--teal-dark); color:#fff; padding:12px 20px; border-radius:10px;
+    font-size:13.5px; font-weight:600; opacity:0; pointer-events:none; transition:all .25s ease; z-index:200;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media (max-width:700px){
+    .form-grid{ grid-template-columns:1fr; }
+    table, thead, tbody, tr, th, td{ font-size:12.5px; }
+    .wrap{ padding:18px 14px 70px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="brand"><span class="dot"></span>11 Cart — Admin Dashboard</div>
+    <div class="sub">Manage catalog · changes save automatically to this dashboard</div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-outline" id="exportJsonBtn">⬇ Export products.json</button>
+    <button class="btn btn-outline" id="exportSiteBtn">⬇ Download updated storefront</button>
+    <button class="btn btn-primary" id="addBtn">+ Add product</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="n" id="statTotal">0</div><div class="l">Total products</div></div>
+    <div class="stat"><div class="n" id="statVisible">0</div><div class="l">Visible on site</div></div>
+    <div class="stat"><div class="n" id="statHidden">0</div><div class="l">Hidden</div></div>
+    <div class="stat"><div class="n" id="statCats">0</div><div class="l">Categories</div></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="search-box"><input id="searchInput" type="text" placeholder="Search products..."></div>
+      <select id="catFilter"><option value="All">All categories</option></select>
+      <select id="statusFilter">
+        <option value="All">All statuses</option>
+        <option value="Show">Visible</option>
+        <option value="Hide">Hidden</option>
+      </select>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th></th><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th></th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Add product</h2>
+    <div class="modal-sub">Fields marked * are required.</div>
+    <div class="form-grid">
+      <div class="full"><label>Name *</label><input type="text" id="f_Name"></div>
+      <div><label>Category *</label><input type="text" id="f_Category" list="catList"><datalist id="catList"></datalist></div>
+      <div><label>Brand</label><input type="text" id="f_Brand"></div>
+      <div><label>Price (Rs.) *</label><input type="number" id="f_Price"></div>
+      <div><label>Discounted price</label><input type="number" id="f_Discounted"></div>
+      <div><label>Stock</label><input type="number" id="f_Stock"></div>
+      <div>
+        <label>Status</label>
+        <select id="f_Availability"><option value="Show">Show (visible on site)</option><option value="Hide">Hide</option></select>
+      </div>
+      <div class="full"><label>Description</label><textarea id="f_Description"></textarea></div>
+      <div class="full"><label>Thumbnail / main image URL</label><input type="url" id="f_Thumbnail"></div>
+      <div><label>Image 2 URL</label><input type="url" id="f_Image1"></div>
+      <div><label>Image 3 URL</label><input type="url" id="f_Image2"></div>
+      <div><label>Age range</label><input type="text" id="f_AgeRange" placeholder="e.g. 3+ years"></div>
+      <div><label>Material</label><input type="text" id="f_Material"></div>
+      <div><label>Theme</label><input type="text" id="f_Theme"></div>
+      <div><label>Power source</label><input type="text" id="f_PowerSource"></div>
+    </div>
+    <div class="field-note">Tip: paste an image link (e.g. from imgur) into the image fields. This dashboard doesn't host images itself.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn">Save product</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="seed-data" type="application/json">[{"Name": "Intex Dura-Beam Standard Single Size Air Mattress - Premium Inflatable Bed for Home", "Category": "Inflatables & Pools", "Price": 7500.0, "Discounted Price": 6800.0, "Description": "Experience ultimate comfort with the Intex Dura-Beam Standard Single Air Mattress! Perfect for guests, camping trips, or everyday use at home. Ultra-soft plush top layer for luxurious hotel-like sleep. Advanced Fiber-Tech internal beams provide superior support and prevent sagging. Extra-wide inflation valve for lightning-fast setup with any standard pump. Lightweight, compact design folds easily for storage and portability. Durable PVC construction withstands repeated use. Dimensions: 76 cm x 191 cm x 25 cm (30 x 75 x 10 inches). Weight Capacity: Up to 136 kg (300 lbs). Ideal for adults and kids alike. Great for sleepovers, travel, beach, or backyard adventures!", "Brand": "Intex", "Stock": 6460, "Availability": "Show", "Thumbnail": "https://i.imgur.com//ci4NZaI.jpeg", "Image1": "https://i.imgur.com/qNBJ4wc.jpeg", "Image2": "https://i.imgur.com/kGYUGmq.jpeg", "Age Range": "All ages", "Material": "PVC", "Educational Value": "", "Theme": "", "Power Source": ""}, {"Name": "Intex Dura-Beam Standard Medium Size Air Mattress - Double Inflatable Bed with Fiber-Tech Support for Camping & Home", "Category": "Inflatables & Pools", "Price": 9500.0, "Discounted Price": 8550.0, "Description": "Enjoy premium comfort with the Intex Dura-Beam Standard Double Air Mattress. This medium size inflatable bed offers hotel-quality sleep anywhere! Fiber-Tech Construction: Strong internal beams keep the mattress firm and stable without sagging. 2-in-1 Wide Valve: Compatible with most electric or manual pumps, inflates in minutes! Portable & Lightweight: Only 4.23 lbs, folds compactly for easy carrying and storage. Dark Blue Color with Plush Top: Soft sleeping surface with tough vinyl sides. Size: 134 cm x 191 cm x 25 cm (approx 53 x 75 x 10 inches). Capacity: Up to 300 lbs. Perfect for couples, guests, or family camping trips. Durable PVC material ensures long-lasting performance.", "Brand": "Intex", "Stock": 5, "Availability": "Show", "Thumbnail": "https://i.imgur.com/XI3p3Mp.jpeg", "Image1": "https://m.media-amazon.com/images/I/61qdlh8bPYL._AC_UF894_1000_QL80_FMwebp_.jpg", "Image2": "", "Age Range": "All ages", "Material": "PVC", "Educational Value": "", "Theme": "", "Power Source": ""}, {"Name": "Intex Dura-Beam Standard Large Queen Size Air Mattress - Full Inflatable Bed for Family & Outdoor Adventures", "Category": "Inflatables & Pools", "Price": 10500.0, "Discounted Price": 9450.0, "Description": "The Intex Dura-Beam Standard Large Air Mattress delivers spacious comfort for better sleep. Ideal for home guests, camping, or poolside relaxation. Reinforced Fiber-Tech beams for maximum stability and no-sag performance. Quick Inflation Valve system works with all standard pumps. Super portable, lightweight and folds small for travel. Dimensions: 152 cm x 191 cm x 25 cm (60 x 75 x 10 inches). Supports up to 300 lbs. Premium plush top and durable construction in sleek Dark Blue. Best choice for families needing extra sleeping space. High-quality PVC material for durability and comfort.", "Brand": "Intex", "Stock": 5, "Availability": "Show", "Thumbnail": "https://i.imgur.com/3pWUwLr.jpeg", "Image1": "https://m.media-amazon.com/images/I/61O6nUAkX4L._AC_UF1000_1000_QL80_FMwebp_.jpg", "Image2": "", "Age Range": "All ages", "Material": "PVC", "Educational Value": "", "Theme": "", "Power Source": ""}, {"Name": "Intex Small Manual Hand Pump for Inflatables & Pools - Portable Air Inflator for Small Items", "Category": "Inflatables & Pools", "Price": 1500.0, "Discounted Price": 1350.0, "Description": "Compact and efficient Intex Small Hand Pump designed for quick inflation of small air mattresses, pools, toys, and inflatables. Easy to use, no electricity required. Perfect companion for camping gear and backyard pools. Lightweight plastic construction ensures durability and portability.", "Brand": "Intex", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/VFYx8TM.jpeg", "Image1": "", "Image2": "https://i.imgur.com/VFYx8TM.jpeg", "Age Range": "All ages", "Material": "Plastic", "Educational Value": "", "Theme": "", "Power Source": "Manual Air Pump"}, {"Name": "Intex Large Manual Hand Pump for Inflatable Boats", "Category": "Inflatables & Pools", "Price": 3000.0, "Discounted Price": 2500.0, "Description": "Powerful Intex Large Manual Hand Pump for faster inflation of larger inflatables like boats, pools, and air mattresses. Ideal for outdoor enthusiasts and family pool owners. Durable plastic build with ergonomic design for less fatigue during use.", "Brand": "Intex", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/YfnELlh.jpeg", "Image1": "https://i.imgur.com/YfnELlh.jpeg", "Image2": "", "Age Range": "All ages", "Material": "Plastic", "Educational Value": "", "Theme": "", "Power Source": "Manual Air Pump"}, {"Name": "Intex Bellows Foot Pump for Inflatables - Manual Air Pump with Multiple Nozzles for Pools & Boats", "Category": "Inflatables & Pools", "Price": 2500.0, "Discounted Price": 2250.0, "Description": "Intex Bellows Foot Pump: Hands-free manual inflation solution for all your inflatable needs! High air flow capacity with 12-inch design for 20% faster inflation. Bi-directional: Inflates and deflates effortlessly. Includes 3 different nozzle sizes for universal compatibility. Ergonomic design reduces effort and strain. Foldable and lightweight (only 2.1 lbs) for easy transport. Non-slip stable base. Perfect for Intex pools, mattresses, boats, and more. No electricity needed, use anywhere!", "Brand": "Intex", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/UDVZxS4.jpeg", "Image1": "https://i.imgur.com/NIQL7yO.jpeg", "Image2": "https://i.imgur.com/ik1LI07.jpeg", "Age Range": "All ages", "Material": "Plastic", "Educational Value": "", "Theme": "", "Power Source": "Manual Air Pump"}, {"Name": "Bestway Electric Air Pump 130W - Fast Inflator/Deflator for Pools", "Category": "Inflatables & Pools", "Price": 3200.0, "Discounted Price": 2500.0, "Description": "Bestway Powerful 130W Electric Air Pump: The ultimate tool for quick setup and takedown of inflatable pools, air mattresses, boats, and more! Dual mode: Inflate and deflate in minutes. 3 nozzle adapters included for versatile use. Durable ABS construction with built-in thermal protection. Quiet operation for comfortable use. Simple plug-and-play design. Complete kit includes pump, adapter, and nozzles. Note: Not for high-pressure items like tires or sports balls. Ideal for family pool parties and outdoor adventures!", "Brand": "Bestway", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/RTHEMda.jpeg", "Image1": "https://i.imgur.com/KWxnSWJ.jpeg", "Image2": "https://i.imgur.com/X9eNs89.jpeg", "Age Range": "All ages", "Material": "", "Educational Value": "", "Theme": "", "Power Source": "AC Electric Air Pump"}, {"Name": "Intex Excursion 5 Person Inflatable Boat - Durable PVC Raft for Family Lake & River Adventures", "Category": "Inflatables & Pools", "Price": 138600.0, "Discounted Price": 124740.0, "Description": "Set sail with the Intex Excursion 5 Person Inflatable Boat! Perfect for family fun on lakes, rivers, or calm waters. Spacious design accommodates up to 5 people comfortably. Made from heavy-duty PVC material for durability. Includes grab lines, oar locks, and inflatable floor for stability and comfort. Great for fishing, exploring, or relaxing on the water. Safety features and easy inflation/deflation make it ideal for beginners and families.", "Brand": "Intex", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/ReA6iqW.jpeg", "Image1": "", "Image2": "https://i.imgur.com/ReA6iqW.jpeg", "Age Range": "6+ years", "Material": "PVC", "Educational Value": "", "Theme": "05 Person", "Power Source": ""}, {"Name": "Intex Large Above Ground Frame Pool - 4.5m x 2.2m Family Swimming Pool with Steel Frame", "Category": "Inflatables & Pools", "Price": 149900.0, "Discounted Price": 134910.0, "Description": "Intex Large Family Above Ground Pool with Rust-Resistant Steel Frame: your backyard oasis! Galvanized steel frame for exceptional strength and longevity. Triple-layer SUPER-TOUGH PVC sidewalls for puncture resistance. Convenient drain valve connects directly to garden hose. Easy setup instructions included, assembles in under 30 minutes. Size: 4.5m x 2.2m x 0.84m (15ft x 7ft approx) with 7127L capacity. Perfect for family fun, cooling off in summer, and creating memories. Durable construction withstands outdoor conditions.", "Brand": "Intex", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/faB3Ip4.jpeg", "Image1": "https://m.media-amazon.com/images/I/71PaobvYTtL._AC_UF894_1000_QL80_FMwebp_.jpg", "Image2": "", "Age Range": "3+ years", "Material": "PVC", "Educational Value": "", "Theme": "450 cm x 220 cm x 84 cm", "Power Source": ""}, {"Name": "Intex Small Above Ground Inflatable Pool - Compact 220cm Family Pool for Toddlers & Kids", "Category": "Inflatables & Pools", "Price": 54900.0, "Discounted Price": 49410.0, "Description": "Enjoy summer fun with the Intex Small Inflatable Pool! Ideal for small gardens, patios, or balconies. Perfect for toddlers and young children. Easy to set up and maintain. Durable PVC material with bright, attractive design. Compact size fits any space while providing hours of splashing enjoyment. Great for teaching kids to swim basics or just cooling down on hot days. Quick inflation and drain features for convenience.", "Brand": "Intex", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/GpTO8pY.jpeg", "Image1": "https://i.imgur.com/MmmneYC.jpeg", "Image2": "https://i.imgur.com/ZG0xXcX.jpeg", "Age Range": "2+ years", "Material": "PVC", "Educational Value": "", "Theme": "220 cm x 150 cm x 60 cm", "Power Source": ""}, {"Name": "Playpen 2", "Category": "Play Equipment", "Price": 11550.0, "Discounted Price": 10395.0, "Description": "Extra-large rectangular playpen for safe and spacious playtime.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/AdnmBuU.jpeg", "Image1": "", "Image2": "https://i.imgur.com/AdnmBuU.jpeg", "Age Range": "0-4 years", "Material": "Plastic & Mesh", "Educational Value": "", "Theme": "", "Power Source": ""}, {"Name": "Play Pen High Quality with Balls", "Category": "Play Equipment", "Price": 13860.0, "Discounted Price": 12474.0, "Description": "Premium large play pen with balls, keeps your baby safe and entertained.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/xJkCtZk.jpeg", "Image1": "", "Image2": "https://i.imgur.com/xJkCtZk.jpeg", "Age Range": "0-4 years", "Material": "Plastic & Mesh", "Educational Value": "", "Theme": "", "Power Source": ""}, {"Name": "Bed Rail", "Category": "Safety & Accessories", "Price": 7910.0, "Discounted Price": 7119.0, "Description": "Strong bed rail with soft padding to prevent falls, available in mixed colors and sizes.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/UtJeocP.jpeg", "Image1": "", "Image2": "https://i.imgur.com/UtJeocP.jpeg", "Age Range": "2-6 years", "Material": "Metal", "Educational Value": "Safety", "Theme": "1.5M & 1.8M; 03 Colors", "Power Source": ""}, {"Name": "Kids/Pet Safety Gate", "Category": "Safety & Accessories", "Price": 9310.0, "Discounted Price": 8379.0, "Description": "Retractable safety gate with silicone wall protection for stairs and doors.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/HOuLgtz.jpeg", "Image1": "", "Image2": "https://i.imgur.com/HOuLgtz.jpeg", "Age Range": "0-6 years", "Material": "Metal & Silicone", "Educational Value": "Safety", "Theme": "75-82 cm", "Power Source": ""}, {"Name": "Portable Baby Cradle Swing with Mosquito Net Music Vibration Hanging Baby Bed - Model C2560", "Category": "Baby Gear", "Price": 10430.0, "Discounted Price": 9387.0, "Description": "Sturdy baby cot with mosquito net option for safe and peaceful sleep.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/9iUCbDV.jpeg", "Image1": "", "Image2": "https://i.imgur.com/9iUCbDV.jpeg", "Age Range": "0-3 years", "Material": "Wood", "Educational Value": "Baby Nursery", "Theme": "", "Power Source": ""}, {"Name": "Princess Baby Cot with Mosquito Net Canopy Folding Portable Baby Bed for Newborn - Model 207", "Category": "Baby Gear", "Price": 16660.0, "Discounted Price": 14994.0, "Description": "Classic wooden baby cot for newborns with excellent ventilation.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/VEgyqy3.jpeg", "Image1": "", "Image2": "https://i.imgur.com/VEgyqy3.jpeg", "Age Range": "0-3 years", "Material": "Wood", "Educational Value": "Baby Nursery", "Theme": "", "Power Source": ""}, {"Name": "Baby Cradle Swing with Mosquito Net Hanging Toys Music Lights Portable Baby Bed for Newborn - Model H-204", "Category": "Baby Gear", "Price": 10430.0, "Discounted Price": 9387.0, "Description": "Stylish baby cot with mosquito net for gentle and safe sleep.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/FZo7tpD.jpeg", "Image1": "", "Image2": "https://i.imgur.com/FZo7tpD.jpeg", "Age Range": "0-3 years", "Material": "Wood", "Educational Value": "Baby Nursery", "Theme": "", "Power Source": ""}, {"Name": "Foldable Baby Cradle with Mosquito Net Canopy Portable Swing Bed Music Vibration for Infants - Model 2560", "Category": "Baby Gear", "Price": 10850.0, "Discounted Price": 9765.0, "Description": "Modern baby cot with strong frame and beautiful design.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/GqDfo6Y.jpeg", "Image1": "", "Image2": "https://i.imgur.com/GqDfo6Y.jpeg", "Age Range": "0-3 years", "Material": "Wood", "Educational Value": "Baby Nursery", "Theme": "", "Power Source": ""}, {"Name": "Portable Baby Cradle Swing with Mosquito Net Music Vibration Hanging Baby Bed for 0-12 Months - Model C2560", "Category": "Baby Gear", "Price": 11550.0, "Discounted Price": 10395.0, "Description": "Swinging baby cot with mosquito net for better sleep.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/ZYrfQHL.jpeg", "Image1": "", "Image2": "https://i.imgur.com/ZYrfQHL.jpeg", "Age Range": "0-3 years", "Material": "Wood", "Educational Value": "Baby Nursery", "Theme": "", "Power Source": ""}, {"Name": "Dancing Cactus 1", "Category": "Smart & Electronic Toys", "Price": 1246.0, "Discounted Price": 1121.4, "Description": "Funny dancing cactus toy that sings and moves, kids love it!", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/3iZL8oh.jpeg", "Image1": "", "Image2": "https://i.imgur.com/3iZL8oh.jpeg", "Age Range": "3+ years", "Material": "Plastic", "Educational Value": "Fun", "Theme": "", "Power Source": ""}, {"Name": "Dancing Cactus 2", "Category": "Smart & Electronic Toys", "Price": 1330.0, "Discounted Price": 1197.0, "Description": "Funny dancing cactus toy that sings and moves, kids love it!", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/7Ode3hN.jpeg", "Image1": "", "Image2": "https://i.imgur.com/7Ode3hN.jpeg", "Age Range": "3+ years", "Material": "Plastic", "Educational Value": "Fun", "Theme": "", "Power Source": ""}, {"Name": "Dancing Cactus Flower", "Category": "Smart & Electronic Toys", "Price": 2310.0, "Discounted Price": 2079.0, "Description": "Cute dancing cactus flower that sings and dances for endless entertainment.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/faGBPQb.jpeg", "Image1": "", "Image2": "https://i.imgur.com/faGBPQb.jpeg", "Age Range": "3+ years", "Material": "Plastic", "Educational Value": "Fun", "Theme": "", "Power Source": ""}, {"Name": "Cupboard 1", "Category": "Furniture & Storage", "Price": 3990.0, "Discounted Price": 3591.0, "Description": "Spacious kids cupboard for clothes and toys, strong and stylish.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/U97BjCS.jpeg", "Image1": "", "Image2": "https://i.imgur.com/U97BjCS.jpeg", "Age Range": "All ages", "Material": "Plastic", "Educational Value": "Storage", "Theme": "", "Power Source": ""}, {"Name": "Cupboard 2", "Category": "Furniture & Storage", "Price": 5110.0, "Discounted Price": 4599.0, "Description": "Spacious kids cupboard for clothes and toys, strong and stylish.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/OXugVDc.jpeg", "Image1": "", "Image2": "https://i.imgur.com/OXugVDc.jpeg", "Age Range": "All ages", "Material": "Plastic", "Educational Value": "Storage", "Theme": "", "Power Source": ""}, {"Name": "Table Mate", "Category": "Furniture & Storage", "Price": 4550.0, "Discounted Price": 4095.0, "Description": "Foldable Table Mate, perfect for study, meals and play.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/s7d6gl8.jpeg", "Image1": "", "Image2": "https://i.imgur.com/s7d6gl8.jpeg", "Age Range": "All ages", "Material": "Plastic", "Educational Value": "Furniture", "Theme": "", "Power Source": ""}, {"Name": "Mama Bags", "Category": "Baby Gear", "Price": 2310.0, "Discounted Price": 2079.0, "Description": "Stylish and spacious mama bag with multiple pockets for baby essentials.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/vjivF9G.png", "Image1": "", "Image2": "https://i.imgur.com/HIb88yN.jpeg", "Age Range": "All ages", "Material": "Fabric", "Educational Value": "Baby Care", "Theme": "", "Power Source": ""}, {"Name": "Baby Carrier 1", "Category": "Baby Gear", "Price": 1806.0, "Discounted Price": 1625.4, "Description": "Comfortable baby carrier for hands-free carrying of your little one.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/OQxyfOk.jpeg", "Image1": "", "Image2": "https://i.imgur.com/OQxyfOk.jpeg", "Age Range": "0-12 months", "Material": "Fabric", "Educational Value": "Baby Carrier", "Theme": "", "Power Source": ""}, {"Name": "Baby Carrier 3", "Category": "Baby Gear", "Price": 10430.0, "Discounted Price": 9387.0, "Description": "Comfortable baby carrier for hands-free carrying of your little one.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/uj3WuMY.jpeg", "Image1": "", "Image2": "https://i.imgur.com/uj3WuMY.jpeg", "Age Range": "0-12 months", "Material": "Fabric", "Educational Value": "Baby Carrier", "Theme": "", "Power Source": ""}, {"Name": "Smart Electric Baby Cradle", "Category": "Smart & Electronic Toys", "Price": 24500.0, "Discounted Price": 22050.0, "Description": "Smart electric baby cradle with gentle rocking and music for peaceful sleep.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/5BPucIK.jpeg", "Image1": "", "Image2": "https://i.imgur.com/5BPucIK.jpeg", "Age Range": "0-12 months", "Material": "Plastic & Metal", "Educational Value": "Bedtime", "Theme": "3 Colors", "Power Source": ""}, {"Name": "Hover Board 8 Bluetooth Music", "Category": "Ride On", "Price": 46900.0, "Discounted Price": 42210.0, "Description": "Cool 8-inch hoverboard with Bluetooth music and LED lights.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/bhf9HnC.jpeg", "Image1": "", "Image2": "https://i.imgur.com/bhf9HnC.jpeg", "Age Range": "6+ years", "Material": "Plastic & Metal", "Educational Value": "Adventure", "Theme": "", "Power Source": ""}, {"Name": "Paddling Car", "Category": "Ride On", "Price": 18900.0, "Discounted Price": 17010.0, "Description": "Fun 4-wheel pedal car for safe outdoor adventures.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/AxFzZdk.jpeg", "Image1": "", "Image2": "https://i.imgur.com/AxFzZdk.jpeg", "Age Range": "3-8 years", "Material": "Plastic", "Educational Value": "Outdoor Ride", "Theme": "", "Power Source": ""}, {"Name": "Rechargeable Bakow", "Category": "Ride On", "Price": 24500.0, "Discounted Price": 22050.0, "Description": "Powerful 4-way rechargeable ride-on bakow with music and lights.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/N6Ib6p4.jpeg", "Image1": "", "Image2": "https://i.imgur.com/N6Ib6p4.jpeg", "Age Range": "3-8 years", "Material": "Plastic & Metal", "Educational Value": "Adventure", "Theme": "4way", "Power Source": "Electric"}, {"Name": "MB9169 Kids Ride On Jeep 3 Motors 12V Remote Control Rechargeable Electric Car LED Lights Music Ages 1-6 Years", "Category": "Ride On", "Price": 27930.0, "Discounted Price": 25137.0, "Description": "Luxury rechargeable jeep with swing function, RC control and music.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/WE06TRx.jpeg", "Image1": "", "Image2": "https://i.imgur.com/WE06TRx.jpeg", "Age Range": "3-8 years", "Material": "Plastic & Metal", "Educational Value": "Adventure", "Theme": "", "Power Source": "Electric"}, {"Name": "MB326 Kids Rechargeable Ride On Jeep 3 Motors 12V Remote Control Mercedes Design LED Lights Ages 1-7 Years", "Category": "Ride On", "Price": 35840.0, "Discounted Price": 32256.0, "Description": "Powerful rechargeable jeep with 2 motors for exciting rides.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/2cYKgsy.jpeg", "Image1": "", "Image2": "https://i.imgur.com/2cYKgsy.jpeg", "Age Range": "3-8 years", "Material": "Plastic & Metal", "Educational Value": "Adventure", "Theme": "", "Power Source": "Electric"}, {"Name": "MB5022 Kids Electric Ride On Jeep 3 Motors 12V Remote Control LED Music Lights Suspension Ages 1-6 Years", "Category": "Ride On", "Price": 40460.0, "Discounted Price": 36414.0, "Description": "High-performance rechargeable jeep with 4 motors and RC control.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/vcnygff.jpeg", "Image1": "", "Image2": "https://i.imgur.com/vcnygff.jpeg", "Age Range": "3-8 years", "Material": "Plastic & Metal", "Educational Value": "Adventure", "Theme": "", "Power Source": "Electric"}, {"Name": "MB2323 4 Motors Ride On Jeep with Swing 12V Remote Control Heavy Duty Rechargeable Toy Ages 2-10 Years", "Category": "Ride On", "Price": 64260.0, "Discounted Price": 57834.0, "Description": "Premium rechargeable jeep with 4 powerful motors and shock absorbers.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/d9b2BAI.jpeg", "Image1": "", "Image2": "https://i.imgur.com/d9b2BAI.jpeg", "Age Range": "3-8 years", "Material": "Plastic & Metal", "Educational Value": "Adventure", "Theme": "", "Power Source": "Electric"}, {"Name": "KP906 Kids Ride On Jeep 4 Motors + Swing 12V Remote Control Rechargeable Electric Car Ages 2-10 Years", "Category": "Ride On", "Price": 78120.0, "Discounted Price": 70308.0, "Description": "Extra-large rechargeable jeep with 4 motors and realistic design.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/fraZ9K1.jpeg", "Image1": "", "Image2": "https://i.imgur.com/fraZ9K1.jpeg", "Age Range": "3-8 years", "Material": "Plastic & Metal", "Educational Value": "Adventure", "Theme": "", "Power Source": "Electric"}, {"Name": "Baby Bather", "Category": "Baby Gear", "Price": 4046.0, "Discounted Price": 3641.4, "Description": "Soft and safe baby bather with 4 beautiful colors.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/EWuz0tv.png", "Image1": "", "Image2": "https://i.imgur.com/EWuz0tv.png", "Age Range": "0-12 months", "Material": "Plastic", "Educational Value": "Bath Time", "Theme": "04 Colours", "Power Source": ""}, {"Name": "Baby Rocker", "Category": "Play Equipment", "Price": 10430.0, "Discounted Price": 9387.0, "Description": "Infant-to-toddler rocker with music and vibrations for soothing play.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/kS91rTD.jpeg", "Image1": "", "Image2": "https://i.imgur.com/kS91rTD.jpeg", "Age Range": "0-18 months", "Material": "Plastic & Fabric", "Educational Value": "Playtime", "Theme": "", "Power Source": ""}, {"Name": "Play Tent", "Category": "Play Equipment", "Price": 5250.0, "Discounted Price": 4725.0, "Description": "Fun play tent for imaginative indoor play, 30 pieces per carton.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/7CBMHtz.png", "Image1": "", "Image2": "https://i.imgur.com/7CBMHtz.png", "Age Range": "2-6 years", "Material": "Plastic", "Educational Value": "Imaginative Play", "Theme": "", "Power Source": ""}, {"Name": "Kids Scooter", "Category": "Scooters", "Price": 5390.0, "Discounted Price": 4851.0, "Description": "Sturdy kids scooter perfect for outdoor fun (10 pieces per carton).", "Brand": "", "Stock": 11, "Availability": "Hide", "Thumbnail": "", "Image1": "", "Image2": "", "Age Range": "3-8 years", "Material": "Plastic & Metal", "Educational Value": "Outdoor", "Theme": "", "Power Source": ""}, {"Name": "Rubber Horse 4.5 Size", "Category": "Play Equipment", "Price": 2030.0, "Discounted Price": 1827.0, "Description": "Fun inflatable rubber horse ride-on toy for active play.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/g7VLtmi.jpeg", "Image1": "", "Image2": "https://i.imgur.com/g7VLtmi.jpeg", "Age Range": "2-6 years", "Material": "Rubber", "Educational Value": "Active Play", "Theme": "", "Power Source": ""}, {"Name": "Rubber Horse Large With Music", "Category": "Play Equipment", "Price": 2730.0, "Discounted Price": 2457.0, "Description": "Large musical rubber horse with lights and sounds.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/JA1RfWX.jpeg", "Image1": "", "Image2": "https://i.imgur.com/JA1RfWX.jpeg", "Age Range": "2-6 years", "Material": "Rubber", "Educational Value": "Active Play", "Theme": "", "Power Source": ""}, {"Name": "Kids Helmet High Quality", "Category": "Safety & Accessories", "Price": 3150.0, "Discounted Price": 2835.0, "Description": "High-quality protective kids helmet for scooters and bikes.", "Brand": "", "Stock": 11, "Availability": "Hide", "Thumbnail": "", "Image1": "", "Image2": "", "Age Range": "3-8 years", "Material": "Plastic", "Educational Value": "Safety", "Theme": "", "Power Source": ""}, {"Name": "Tolo Car 1", "Category": "Play Equipment", "Price": 2940.0, "Discounted Price": 2646.0, "Description": "Cute Tolo push car for toddlers (10 pieces per carton).", "Brand": "", "Stock": 11, "Availability": "Hide", "Thumbnail": "", "Image1": "", "Image2": "", "Age Range": "1-3 years", "Material": "Plastic", "Educational Value": "Playtime", "Theme": "", "Power Source": ""}, {"Name": "Tolo Car 2", "Category": "Play Equipment", "Price": 3500.0, "Discounted Price": 3150.0, "Description": "Cute Tolo push car for toddlers (9 pieces per carton).", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/PLxoBcy.jpeg", "Image1": "", "Image2": "https://i.imgur.com/PLxoBcy.jpeg", "Age Range": "1-3 years", "Material": "Plastic", "Educational Value": "Playtime", "Theme": "", "Power Source": ""}, {"Name": "Tolo Car 3", "Category": "Play Equipment", "Price": 2800.0, "Discounted Price": 2520.0, "Description": "Cute Tolo push car for toddlers (9 pieces per carton).", "Brand": "", "Stock": 11, "Availability": "Hide", "Thumbnail": "", "Image1": "", "Image2": "", "Age Range": "1-3 years", "Material": "Plastic", "Educational Value": "Playtime", "Theme": "", "Power Source": ""}, {"Name": "Tolo Car with Push Handle", "Category": "Play Equipment", "Price": 7560.0, "Discounted Price": 6804.0, "Description": "Tolo car with push handle for easy parent control (6 pieces per carton).", "Brand": "", "Stock": 11, "Availability": "Hide", "Thumbnail": "", "Image1": "", "Image2": "", "Age Range": "1-3 years", "Material": "Plastic", "Educational Value": "Playtime", "Theme": "", "Power Source": ""}, {"Name": "Mat Slide 2 in 1", "Category": "Play Equipment", "Price": 36260.0, "Discounted Price": 32634.0, "Description": "2-in-1 mat slide with climbing and sliding fun.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/xz2htJr.jpeg", "Image1": "", "Image2": "https://i.imgur.com/xz2htJr.jpeg", "Age Range": "1-5 years", "Material": "Plastic & Fabric", "Educational Value": "Playtime", "Theme": "", "Power Source": ""}, {"Name": "Mat Slide 4 in 1", "Category": "Play Equipment", "Price": 47460.0, "Discounted Price": 42714.0, "Description": "4-in-1 play mat with slide, climbing wall and ball pit.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/O9HJK2P.jpeg", "Image1": "", "Image2": "https://i.imgur.com/O9HJK2P.jpeg", "Age Range": "1-5 years", "Material": "Plastic & Fabric", "Educational Value": "Playtime", "Theme": "", "Power Source": ""}, {"Name": "Roller Skate Shoes", "Category": "Ride On", "Price": 8400.0, "Discounted Price": 7560.0, "Description": "Adjustable roller skate shoes for kids.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/t1Brsni.jpeg", "Image1": "", "Image2": "https://i.imgur.com/t1Brsni.jpeg", "Age Range": "4-10 years", "Material": "Plastic & Fabric", "Educational Value": "Outdoor", "Theme": "", "Power Source": ""}, {"Name": "Inline Skate Shoes", "Category": "Ride On", "Price": 8400.0, "Discounted Price": 7560.0, "Description": "Adjustable inline skate shoes for kids.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/YAKj71w.jpeg", "Image1": "", "Image2": "https://i.imgur.com/YAKj71w.jpeg", "Age Range": "4-10 years", "Material": "Plastic & Fabric", "Educational Value": "Outdoor", "Theme": "", "Power Source": ""}, {"Name": "Kid's Safety Guard (Knee Elbow Wrist)", "Category": "Safety & Accessories", "Price": 1190.0, "Discounted Price": 1071.0, "Description": "Protective knee, elbow and wrist guards for active kids.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/U35NY0B.jpeg", "Image1": "", "Image2": "https://i.imgur.com/U35NY0B.jpeg", "Age Range": "3-10 years", "Material": "Plastic & Fabric", "Educational Value": "Safety", "Theme": "", "Power Source": ""}, {"Name": "Intex Filter Pump", "Category": "Inflatables & Pools", "Price": 25060.0, "Discounted Price": 22554.0, "Description": "Efficient Intex filter pump to keep pool water clean and clear.", "Brand": "Intex", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/OaO93Zl.jpeg", "Image1": "", "Image2": "https://i.imgur.com/OaO93Zl.jpeg", "Age Range": "All ages", "Material": "Plastic", "Educational Value": "Pool Accessories", "Theme": "", "Power Source": "Electric"}, {"Name": "Talking Tom", "Category": "Smart & Electronic Toys", "Price": 1750.0, "Discounted Price": 1575.0, "Description": "Interactive Talking Tom toy that repeats what you say.", "Brand": "", "Stock": 11, "Availability": "Hide", "Thumbnail": "", "Image1": "", "Image2": "", "Age Range": "3+ years", "Material": "Plastic", "Educational Value": "Fun", "Theme": "", "Power Source": ""}, {"Name": "Baby Commode", "Category": "Furniture & Storage", "Price": 4900.0, "Discounted Price": 4410.0, "Description": "Practical baby commode for easy changing and storage.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/F3dME0c.jpeg", "Image1": "", "Image2": "https://i.imgur.com/F3dME0c.jpeg", "Age Range": "0-3 years", "Material": "Plastic", "Educational Value": "Baby Care", "Theme": "", "Power Source": ""}, {"Name": "Baby Putty", "Category": "Learning & Fun Toys", "Price": 5950.0, "Discounted Price": 5355.0, "Description": "Soft and colorful baby putty for sensory play and fine motor skills.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/BVWCzNs.jpeg", "Image1": "", "Image2": "https://i.imgur.com/BVWCzNs.jpeg", "Age Range": "1-4 years", "Material": "Silicone", "Educational Value": "Sensory", "Theme": "", "Power Source": ""}, {"Name": "Feeding Chair 1", "Category": "Baby Gear", "Price": 11410.0, "Discounted Price": 10269.0, "Description": "Comfortable feeding chair with safety harness and tray.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "https://i.imgur.com/lquh6Kk.jpeg", "Image1": "", "Image2": "https://i.imgur.com/lquh6Kk.jpeg", "Age Range": "6-36 months", "Material": "Plastic & Metal", "Educational Value": "Mealtime", "Theme": "", "Power Source": ""}, {"Name": "Scooter 3 Wheel Flashing LED", "Category": "Scooters", "Price": 7900.0, "Discounted Price": 7450.0, "Description": "Epic 3-wheel scooter with bright flashing LED wheels (front & rear) that light up while riding. Height-adjustable handlebar for growing kids.", "Brand": "", "Stock": 11, "Availability": "Show", "Thumbnail": "", "Image1": "", "Image2": "", "Age Range": "3+ years", "Material": "Plastic & Metal", "Educational Value": "Outdoor", "Theme": "", "Power Source": ""}]</script>
+<script id="site-template" type="application/json">"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>11 Cart Online Store \u2014 Toys, Gear &amp; Outdoor Fun</title>\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link href=\"https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap\" rel=\"stylesheet\">\n<style>\n  :root{\n    --ink:#132821;\n    --bg:#EFF5EF;\n    --surface:#FFFFFF;\n    --teal:#1F5C52;\n    --teal-dark:#123B34;\n    --marigold:#FFB627;\n    --coral:#FF6B54;\n    --sky:#6FB7D9;\n    --line: rgba(19,40,33,0.10);\n    --shadow: 0 10px 24px rgba(19,40,33,0.10);\n  }\n  *{box-sizing:border-box;}\n  html{scroll-behavior:smooth;}\n  body{\n    margin:0;\n    background:var(--bg);\n    color:var(--ink);\n    font-family:'Work Sans', sans-serif;\n    -webkit-font-smoothing:antialiased;\n  }\n  h1,h2,h3,.display{\n    font-family:'Baloo 2', sans-serif;\n    font-weight:700;\n    letter-spacing:0.2px;\n  }\n  .mono{ font-family:'Space Mono', monospace; }\n\n  a{ color:inherit; }\n  img{ max-width:100%; display:block; }\n\n  /* ---------- Nav ---------- */\n  .nav{\n    position:sticky; top:0; z-index:50;\n    background:rgba(239,245,239,0.88);\n    backdrop-filter:blur(10px);\n    border-bottom:1px solid var(--line);\n  }\n  .nav-inner{\n    max-width:1200px; margin:0 auto; padding:14px 24px;\n    display:flex; align-items:center; gap:20px;\n  }\n  .logo{\n    font-size:22px; font-weight:800; color:var(--teal-dark);\n    display:flex; align-items:center; gap:8px; white-space:nowrap;\n  }\n  .logo .dot{\n    width:10px;height:10px;border-radius:50%;\n    background:var(--coral); display:inline-block;\n  }\n  .search{\n    flex:1; max-width:420px;\n    position:relative;\n  }\n  .search input{\n    width:100%; padding:11px 16px 11px 40px;\n    border-radius:999px; border:2px solid var(--line);\n    background:var(--surface); font-family:'Work Sans';\n    font-size:14px; outline:none; transition:border-color .15s;\n  }\n  .search input:focus{ border-color:var(--teal); }\n  .search svg{ position:absolute; left:14px; top:50%; transform:translateY(-50%); opacity:0.45; }\n  .cart-count{\n    margin-left:auto; font-family:'Space Mono'; font-size:13px;\n    color:var(--teal-dark); background:var(--marigold);\n    padding:7px 14px; border-radius:999px; font-weight:700;\n    white-space:nowrap;\n  }\n\n  /* ---------- Hero ---------- */\n  .hero{\n    max-width:1200px; margin:0 auto; padding:64px 24px 40px;\n    display:grid; grid-template-columns: 1.1fr 0.9fr; gap:40px; align-items:center;\n  }\n  .hero h1{\n    font-size:clamp(38px, 5vw, 60px); line-height:1.04; margin:0 0 18px;\n    color:var(--teal-dark);\n  }\n  .hero h1 .highlight{ color:var(--coral); }\n  .hero p{ font-size:17px; line-height:1.6; color:rgba(19,40,33,0.75); max-width:480px; margin:0 0 26px;}\n  .hero-stats{ display:flex; gap:28px; margin-top:8px; }\n  .hero-stats div{ font-family:'Space Mono'; }\n  .hero-stats .n{ font-size:26px; font-weight:700; color:var(--teal); display:block; }\n  .hero-stats .l{ font-size:12px; text-transform:uppercase; letter-spacing:0.08em; opacity:0.6; }\n\n  .hero-art{\n    position:relative; height:340px; border-radius:28px;\n    background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);\n    overflow:hidden;\n    display:flex; align-items:center; justify-content:center;\n  }\n  .hero-art .sticker{\n    position:absolute; background:var(--marigold); color:var(--teal-dark);\n    font-family:'Baloo 2'; font-weight:800; font-size:15px;\n    padding:14px 18px; border-radius:16px; transform:rotate(-9deg);\n    box-shadow:var(--shadow); top:24px; left:24px;\n  }\n  .hero-art .sticker2{\n    position:absolute; background:var(--coral); color:#fff;\n    font-family:'Baloo 2'; font-weight:800; font-size:14px;\n    padding:12px 16px; border-radius:14px; transform:rotate(7deg);\n    box-shadow:var(--shadow); bottom:28px; right:28px;\n  }\n  .hero-art .core{\n    font-family:'Baloo 2'; font-weight:800; color:#fff; font-size:20px;\n    text-align:center; opacity:0.92; padding:0 40px;\n  }\n\n  /* ---------- Category pills (signature) ---------- */\n  .pills-wrap{\n    max-width:1200px; margin:0 auto; padding:6px 24px 28px;\n  }\n  .pills{\n    display:flex; flex-wrap:wrap; gap:10px;\n  }\n  .pill{\n    font-family:'Baloo 2'; font-weight:600; font-size:14.5px;\n    padding:10px 18px; border-radius:14px; border:none; cursor:pointer;\n    color:var(--teal-dark); background:var(--surface);\n    box-shadow: 0 3px 0 var(--line);\n    transition: transform .08s ease, box-shadow .08s ease, background .15s, color .15s;\n  }\n  .pill:hover{ transform:translateY(-2px); }\n  .pill:active{ transform:translateY(1px); box-shadow:0 1px 0 var(--line); }\n  .pill.active{\n    background:var(--teal); color:#fff; box-shadow:0 3px 0 var(--teal-dark);\n  }\n\n  /* ---------- Grid ---------- */\n  .grid-wrap{ max-width:1200px; margin:0 auto; padding:0 24px 90px; }\n  .count-row{\n    display:flex; justify-content:space-between; align-items:baseline;\n    margin-bottom:18px; font-family:'Space Mono'; font-size:13px; opacity:0.65;\n  }\n  .grid{\n    display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr));\n    gap:22px;\n  }\n  .card{\n    background:var(--surface); border-radius:20px; overflow:hidden;\n    box-shadow:var(--shadow); display:flex; flex-direction:column;\n    transition: transform .18s ease, box-shadow .18s ease;\n    position:relative;\n  }\n  .card:hover{ transform:translateY(-5px); box-shadow:0 16px 30px rgba(19,40,33,0.16); }\n  .card .imgwrap{\n    position:relative; aspect-ratio:1/1; background:#F2EFE4; overflow:hidden;\n  }\n  .card .imgwrap img{\n    width:100%; height:100%; object-fit:cover;\n    transition:opacity .35s ease;\n  }\n  .card .imgwrap img.img2{ position:absolute; inset:0; opacity:0; }\n  .card:hover .imgwrap img.img2{ opacity:1; }\n  .badge{\n    position:absolute; top:12px; left:-6px;\n    background:var(--coral); color:#fff; font-family:'Baloo 2'; font-weight:700;\n    font-size:12.5px; padding:6px 12px 6px 16px; border-radius:0 8px 8px 0;\n    transform:rotate(-4deg); box-shadow:0 4px 8px rgba(0,0,0,0.18);\n    z-index:2;\n  }\n  .cat-chip{\n    position:absolute; top:12px; right:12px; z-index:2;\n    background:rgba(255,255,255,0.92); color:var(--teal-dark);\n    font-size:11px; font-weight:600; padding:5px 10px; border-radius:999px;\n    letter-spacing:0.02em;\n  }\n  .card-body{ padding:16px 16px 18px; display:flex; flex-direction:column; gap:8px; flex:1; }\n  .card-body h3{\n    font-size:15.5px; line-height:1.3; margin:0; font-weight:600;\n    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;\n    min-height:2.6em;\n  }\n  .meta-row{ display:flex; gap:6px; flex-wrap:wrap; }\n  .tag{\n    font-size:10.5px; font-family:'Space Mono'; padding:3px 8px; border-radius:6px;\n    background:var(--bg); color:var(--teal-dark); opacity:0.8;\n  }\n  .price-row{ margin-top:auto; display:flex; align-items:baseline; gap:8px; padding-top:6px; }\n  .price-now{ font-family:'Space Mono'; font-weight:700; font-size:17px; color:var(--teal-dark); }\n  .price-old{ font-family:'Space Mono'; font-size:12.5px; text-decoration:line-through; opacity:0.45; }\n\n  .empty{\n    text-align:center; padding:80px 20px; opacity:0.6; font-family:'Baloo 2'; font-size:18px;\n  }\n\n  footer{\n    border-top:1px solid var(--line); padding:36px 24px 28px; text-align:center;\n  }\n  .foot-links{\n    display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-bottom:16px;\n  }\n  .foot-links a{\n    font-family:'Baloo 2'; font-weight:600; font-size:13.5px; text-decoration:none;\n    padding:9px 16px; border-radius:999px; background:var(--surface); color:var(--teal-dark);\n    box-shadow:0 3px 0 var(--line); display:inline-flex; align-items:center; gap:6px;\n    transition:transform .1s ease;\n  }\n  .foot-links a:hover{ transform:translateY(-2px); }\n  footer .fine{ font-size:12.5px; opacity:0.5; }\n  .wa-btn{\n    display:inline-flex; align-items:center; gap:6px; margin-top:10px;\n    background:#25D366; color:#fff; font-family:'Baloo 2'; font-weight:700;\n    font-size:12.5px; padding:8px 12px; border-radius:10px; text-decoration:none;\n    width:100%; justify-content:center;\n  }\n\n  @media (max-width:820px){\n    .hero{ grid-template-columns:1fr; padding-top:36px; }\n    .hero-art{ height:220px; order:-1; }\n    .nav-inner{ flex-wrap:wrap; }\n    .search{ order:3; max-width:none; flex-basis:100%; }\n    .cart-count{ margin-left:0; }\n  }\n</style>\n</head>\n<body>\n\n<nav class=\"nav\">\n  <div class=\"nav-inner\">\n    <div class=\"logo\"><span class=\"dot\"></span>11 Cart Online Store</div>\n    <div class=\"search\">\n      <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#132821\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><line x1=\"21\" y1=\"21\" x2=\"16.65\" y2=\"16.65\"/></svg>\n      <input id=\"searchInput\" type=\"text\" placeholder=\"Search toys, pools, ride-ons...\">\n    </div>\n    <div class=\"cart-count\" id=\"resultCount\">52 products</div>\n  </div>\n</nav>\n\n<section class=\"hero\">\n  <div>\n    <h1>Playtime gear kids <span class=\"highlight\">actually</span> beg for.</h1>\n    <p>From backyard pools to ride-on jeeps, nursery must-haves to rainy-day toys \u2014 browse our full lineup and find the next family favorite.</p>\n    <div class=\"hero-stats\">\n      <div><span class=\"n\">52</span><span class=\"l\">products</span></div>\n      <div><span class=\"n\">8</span><span class=\"l\">categories</span></div>\n      <div><span class=\"n\">0-10</span><span class=\"l\">years covered</span></div>\n    </div>\n  </div>\n  <div class=\"hero-art\">\n    <div class=\"sticker\">UP TO 15% OFF</div>\n    <div class=\"core\">Splash. Ride.<br>Nap. Repeat.</div>\n    <div class=\"sticker2\">NEW ARRIVALS</div>\n  </div>\n</section>\n\n<div class=\"pills-wrap\">\n  <div class=\"pills\" id=\"pillBar\"></div>\n</div>\n\n<div class=\"grid-wrap\">\n  <div class=\"count-row\">\n    <span id=\"showingText\">Showing all products</span>\n    <span>Chirpy Kids Co. Catalog</span>\n  </div>\n  <div class=\"grid\" id=\"productGrid\"></div>\n  <div class=\"empty\" id=\"emptyState\" style=\"display:none;\">No products match that search. Try another word or category. \ud83e\uddf8</div>\n</div>\n\n<footer>\n  <div class=\"foot-links\">\n    <a href=\"https://wa.me/c/94768665158\" target=\"_blank\" rel=\"noopener\">\ud83d\udcac WhatsApp Catalog</a>\n    <a href=\"https://www.facebook.com/share/1DKeoYHP8m/\" target=\"_blank\" rel=\"noopener\">\ud83d\udcd8 Facebook</a>\n    <a href=\"https://www.instagram.com/11cart.toys\" target=\"_blank\" rel=\"noopener\">\ud83d\udcf8 Instagram</a>\n  </div>\n  <div class=\"fine\">11 Cart Online Store \u2014 product photos for illustration; final item may vary slightly. Prices shown in Rs.</div>\n</footer>\n\n<script id=\"product-data\" type=\"application/json\">\n__PRODUCTS_JSON__\n<\/script>\n<script>\nconst products = JSON.parse(document.getElementById('product-data').textContent);\nconst CAT_COLORS = {\n  \"Inflatables & Pools\":\"#6FB7D9\",\"Play Equipment\":\"#FFB627\",\"Safety & Accessories\":\"#FF6B54\",\n  \"Baby Gear\":\"#1F5C52\",\"Smart & Electronic Toys\":\"#8C6FD9\",\"Furniture & Storage\":\"#B98650\",\n  \"Ride On\":\"#3E9C6E\",\"Learning & Fun Toys\":\"#E0587A\"\n};\nfunction fmt(n){ return 'Rs. ' + Math.round(n).toLocaleString('en-IN'); }\n\nconst grid = document.getElementById('productGrid');\nconst pillBar = document.getElementById('pillBar');\nconst searchInput = document.getElementById('searchInput');\nconst emptyState = document.getElementById('emptyState');\nconst showingText = document.getElementById('showingText');\nconst resultCount = document.getElementById('resultCount');\n\nlet activeCat = 'All';\n\nconst cats = ['All', ...Array.from(new Set(products.map(p=>p.category))).sort()];\ncats.forEach(c=>{\n  const btn = document.createElement('button');\n  btn.className = 'pill' + (c==='All' ? ' active' : '');\n  btn.textContent = c;\n  btn.dataset.cat = c;\n  btn.addEventListener('click', ()=>{\n    activeCat = c;\n    document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));\n    btn.classList.add('active');\n    render();\n  });\n  pillBar.appendChild(btn);\n});\n\nfunction render(){\n  const q = searchInput.value.trim().toLowerCase();\n  const filtered = products.filter(p=>{\n    const matchCat = activeCat==='All' || p.category===activeCat;\n    const matchQ = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || (p.brand||'').toLowerCase().includes(q);\n    return matchCat && matchQ;\n  });\n\n  grid.innerHTML = '';\n  filtered.forEach(p=>{\n    const card = document.createElement('div');\n    card.className = 'card';\n    const badge = p.discount_pct > 0 ? `<div class=\"badge\">${p.discount_pct}% OFF</div>` : '';\n    const chipColor = CAT_COLORS[p.category] || '#1F5C52';\n    card.innerHTML = `\n      <div class=\"imgwrap\">\n        <img src=\"${p.img}\" alt=\"${p.name}\" loading=\"lazy\">\n        ${p.img2 ? `<img class=\"img2\" src=\"${p.img2}\" alt=\"${p.name}\" loading=\"lazy\">` : ''}\n        ${badge}\n        <div class=\"cat-chip\" style=\"border:1px solid ${chipColor}66;\">${p.category}</div>\n      </div>\n      <div class=\"card-body\">\n        <h3>${p.name}</h3>\n        <div class=\"meta-row\">\n          ${p.age ? `<span class=\"tag\">${p.age}</span>` : ''}\n          ${p.material ? `<span class=\"tag\">${p.material}</span>` : ''}\n        </div>\n        <div class=\"price-row\">\n          <span class=\"price-now\">${fmt(p.discounted)}</span>\n          ${p.discount_pct > 0 ? `<span class=\"price-old\">${fmt(p.price)}</span>` : ''}\n        </div>\n        <a class=\"wa-btn\" target=\"_blank\" rel=\"noopener\" href=\"https://wa.me/94768665158?text=${encodeURIComponent('Hi! I\\\\'m interested in: ' + p.name)}\">\ud83d\udcac Enquire on WhatsApp</a>\n      </div>\n    `;\n    grid.appendChild(card);\n  });\n\n  emptyState.style.display = filtered.length ? 'none' : 'block';\n  showingText.textContent = activeCat==='All' ? `Showing all ${filtered.length} products` : `Showing ${filtered.length} in ${activeCat}`;\n  resultCount.textContent = `${filtered.length} product${filtered.length!==1?'s':''}`;\n}\n\nsearchInput.addEventListener('input', render);\nrender();\n<\/script>\n</body>\n</html>\n"</script>
+<script>
+/* ---------- storage ---------- */
+const STORAGE_KEY = 'catalog';
+let catalog = [];
+let editingIndex = null;
+
+async function loadCatalog(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    catalog = JSON.parse(res.value);
+  }catch(e){
+    catalog = JSON.parse(document.getElementById('seed-data').textContent);
+    await saveCatalog();
+  }
+  renderAll();
+}
+async function saveCatalog(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(catalog), false);
+  }catch(e){
+    console.error('Storage save failed', e);
+    showToast('⚠ Could not save — storage error');
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ---------- rendering ---------- */
+function fmt(n){ return 'Rs. ' + Math.round(n||0).toLocaleString('en-IN'); }
+
+function populateFilters(){
+  const cats = Array.from(new Set(catalog.map(p=>p.Category).filter(Boolean))).sort();
+  const catFilter = document.getElementById('catFilter');
+  const catList = document.getElementById('catList');
+  catFilter.innerHTML = '<option value="All">All categories</option>' + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  catList.innerHTML = cats.map(c=>`<option value="${c}">`).join('');
+  document.getElementById('statCats').textContent = cats.length;
+}
+
+function renderTable(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const catF = document.getElementById('catFilter').value;
+  const statF = document.getElementById('statusFilter').value;
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+
+  const rows = catalog
+    .map((p, i)=>({p, i}))
+    .filter(({p})=>{
+      const matchQ = !q || (p.Name||'').toLowerCase().includes(q) || (p.Category||'').toLowerCase().includes(q) || (p.Brand||'').toLowerCase().includes(q);
+      const matchCat = catF==='All' || p.Category===catF;
+      const matchStat = statF==='All' || p.Availability===statF;
+      return matchQ && matchCat && matchStat;
+    });
+
+  if(!rows.length){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="6">No products match. 🧸</td></tr>`;
+  }
+  rows.forEach(({p,i})=>{
+    const img = p.Thumbnail || p.Image1 || p.Image2 || '';
+    const hasDiscount = p['Discounted Price'] && p['Discounted Price'] < p.Price;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${img ? `<img class="thumb" src="${img}" onerror="this.style.visibility='hidden'">` : ''}</td>
+      <td class="name-cell">${p.Name || '<em>Untitled</em>'}<div class="cat">${p.Category||''}</div></td>
+      <td class="price-cell mono">${fmt(hasDiscount ? p['Discounted Price'] : p.Price)}${hasDiscount ? `<span class="old">${fmt(p.Price)}</span>` : ''}</td>
+      <td class="mono">${p.Stock ?? 0}</td>
+      <td><button class="status-chip ${p.Availability==='Show'?'status-show':'status-hide'}" data-i="${i}" data-action="toggle">${p.Availability==='Show'?'Visible':'Hidden'}</button></td>
+      <td><div class="row-actions">
+        <button class="btn btn-ghost btn-sm" data-i="${i}" data-action="edit">Edit</button>
+        <button class="btn btn-danger btn-sm" data-i="${i}" data-action="delete">Delete</button>
+      </div></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderStats(){
+  document.getElementById('statTotal').textContent = catalog.length;
+  document.getElementById('statVisible').textContent = catalog.filter(p=>p.Availability==='Show').length;
+  document.getElementById('statHidden').textContent = catalog.filter(p=>p.Availability!=='Show').length;
+}
+
+function renderAll(){
+  populateFilters();
+  renderTable();
+  renderStats();
+}
+
+/* ---------- table actions ---------- */
+document.getElementById('tableBody').addEventListener('click', async (e)=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const i = parseInt(btn.dataset.i);
+  const action = btn.dataset.action;
+  if(action==='toggle'){
+    catalog[i].Availability = catalog[i].Availability === 'Show' ? 'Hide' : 'Show';
+    await saveCatalog();
+    renderAll();
+    showToast(`${catalog[i].Name} is now ${catalog[i].Availability==='Show'?'visible':'hidden'}`);
+  } else if(action==='edit'){
+    openModal(i);
+  } else if(action==='delete'){
+    if(confirm(`Delete "${catalog[i].Name}"? This can't be undone.`)){
+      const name = catalog[i].Name;
+      catalog.splice(i,1);
+      await saveCatalog();
+      renderAll();
+      showToast(`Deleted "${name}"`);
+    }
+  }
+});
+
+['searchInput'].forEach(id=>document.getElementById(id).addEventListener('input', renderTable));
+['catFilter','statusFilter'].forEach(id=>document.getElementById(id).addEventListener('change', renderTable));
+
+/* ---------- modal ---------- */
+const FIELD_MAP = {
+  f_Name:'Name', f_Category:'Category', f_Brand:'Brand', f_Price:'Price', f_Discounted:'Discounted Price',
+  f_Stock:'Stock', f_Availability:'Availability', f_Description:'Description', f_Thumbnail:'Thumbnail',
+  f_Image1:'Image1', f_Image2:'Image2', f_AgeRange:'Age Range', f_Material:'Material',
+  f_Theme:'Theme', f_PowerSource:'Power Source'
+};
+
+function openModal(index){
+  editingIndex = index;
+  document.getElementById('modalTitle').textContent = index===null ? 'Add product' : 'Edit product';
+  const p = index===null ? {} : catalog[index];
+  Object.entries(FIELD_MAP).forEach(([fid, key])=>{
+    document.getElementById(fid).value = p[key] ?? '';
+  });
+  if(index===null) document.getElementById('f_Availability').value = 'Show';
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('overlay').classList.remove('open');
+  editingIndex = null;
+}
+document.getElementById('addBtn').addEventListener('click', ()=>openModal(null));
+document.getElementById('cancelBtn').addEventListener('click', closeModal);
+document.getElementById('overlay').addEventListener('click', (e)=>{ if(e.target.id==='overlay') closeModal(); });
+
+document.getElementById('saveBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('f_Name').value.trim();
+  const category = document.getElementById('f_Category').value.trim();
+  if(!name || !category){
+    showToast('⚠ Name and Category are required');
+    return;
+  }
+  const rec = {};
+  Object.entries(FIELD_MAP).forEach(([fid,key])=>{
+    let v = document.getElementById(fid).value;
+    if(key==='Price' || key==='Discounted Price' || key==='Stock') v = v === '' ? 0 : Number(v);
+    rec[key] = v;
+  });
+  // preserve fields not in the form (Educational Value)
+  if(editingIndex===null){
+    rec['Educational Value'] = '';
+    catalog.push(rec);
+  } else {
+    rec['Educational Value'] = catalog[editingIndex]['Educational Value'] || '';
+    catalog[editingIndex] = rec;
+  }
+  await saveCatalog();
+  renderAll();
+  closeModal();
+  showToast(editingIndex===null ? `Added "${name}"` : `Updated "${name}"`);
+});
+
+/* ---------- export ---------- */
+function download(filename, content, mime){
+  const blob = new Blob([content], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function buildStorefrontProducts(){
+  return catalog
+    .filter(p => p.Availability === 'Show' && (p.Thumbnail || p.Image1 || p.Image2))
+    .map(p=>{
+      const img = p.Thumbnail || p.Image1 || p.Image2;
+      let img2 = '';
+      if(p.Image1 && p.Image1 !== img) img2 = p.Image1;
+      else if(p.Image2 && p.Image2 !== img) img2 = p.Image2;
+      const price = Number(p.Price)||0;
+      const discounted = p['Discounted Price'] ? Number(p['Discounted Price']) : price;
+      const discount_pct = price ? Math.round((1 - discounted/price)*100) : 0;
+      let desc = p.Description || '';
+      if(desc.length > 220) desc = desc.slice(0,220) + '...';
+      return {
+        name:p.Name, category:p.Category, price, discounted, discount_pct, desc,
+        brand:p.Brand||'', img, img2, age:p['Age Range']||'', material:p.Material||''
+      };
+    });
+}
+
+document.getElementById('exportJsonBtn').addEventListener('click', ()=>{
+  download('products.json', JSON.stringify(catalog, null, 2), 'application/json');
+  showToast('Downloaded products.json');
+});
+
+document.getElementById('exportSiteBtn').addEventListener('click', ()=>{
+  const template = JSON.parse(document.getElementById('site-template').textContent);
+  const products = buildStorefrontProducts();
+  const html = template.replace('__PRODUCTS_JSON__', JSON.stringify(products));
+  download('index.html', html, 'text/html');
+  showToast('Downloaded updated storefront — upload this to GitHub Pages');
+});
+
+loadCatalog();
+</script>
+</body>
+</html>
