@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11 Cart Online Store — Toys, Gear &amp; Outdoor Fun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#132821;
+    --bg:#EFF5EF;
+    --surface:#FFFFFF;
+    --teal:#1F5C52;
+    --teal-dark:#123B34;
+    --marigold:#FFB627;
+    --coral:#FF6B54;
+    --sky:#6FB7D9;
+    --line: rgba(19,40,33,0.10);
+    --shadow: 0 10px 24px rgba(19,40,33,0.10);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    letter-spacing:0.2px;
+  }
+  .mono{ font-family:'Space Mono', monospace; }
+
+  a{ color:inherit; }
+  img{ max-width:100%; display:block; }
+
+  /* ---------- Nav ---------- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(239,245,239,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1200px; margin:0 auto; padding:14px 24px;
+    display:flex; align-items:center; gap:20px;
+  }
+  .logo{
+    font-size:22px; font-weight:800; color:var(--teal-dark);
+    display:flex; align-items:center; gap:8px; white-space:nowrap;
+  }
+  .logo .dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--coral); display:inline-block;
+  }
+  .search{
+    flex:1; max-width:420px;
+    position:relative;
+  }
+  .search input{
+    width:100%; padding:11px 16px 11px 40px;
+    border-radius:999px; border:2px solid var(--line);
+    background:var(--surface); font-family:'Work Sans';
+    font-size:14px; outline:none; transition:border-color .15s;
+  }
+  .search input:focus{ border-color:var(--teal); }
+  .search svg{ position:absolute; left:14px; top:50%; transform:translateY(-50%); opacity:0.45; }
+  .cart-count{
+    margin-left:auto; font-family:'Space Mono'; font-size:13px;
+    color:var(--teal-dark); background:var(--marigold);
+    padding:7px 14px; border-radius:999px; font-weight:700;
+    white-space:nowrap;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    max-width:1200px; margin:0 auto; padding:64px 24px 40px;
+    display:grid; grid-template-columns: 1.1fr 0.9fr; gap:40px; align-items:center;
+  }
+  .hero h1{
+    font-size:clamp(38px, 5vw, 60px); line-height:1.04; margin:0 0 18px;
+    color:var(--teal-dark);
+  }
+  .hero h1 .highlight{ color:var(--coral); }
+  .hero p{ font-size:17px; line-height:1.6; color:rgba(19,40,33,0.75); max-width:480px; margin:0 0 26px;}
+  .hero-stats{ display:flex; gap:28px; margin-top:8px; }
+  .hero-stats div{ font-family:'Space Mono'; }
+  .hero-stats .n{ font-size:26px; font-weight:700; color:var(--teal); display:block; }
+  .hero-stats .l{ font-size:12px; text-transform:uppercase; letter-spacing:0.08em; opacity:0.6; }
+
+  .hero-art{
+    position:relative; height:340px; border-radius:28px;
+    background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .hero-art .sticker{
+    position:absolute; background:var(--marigold); color:var(--teal-dark);
+    font-family:'Baloo 2'; font-weight:800; font-size:15px;
+    padding:14px 18px; border-radius:16px; transform:rotate(-9deg);
+    box-shadow:var(--shadow); top:24px; left:24px;
+  }
+  .hero-art .sticker2{
+    position:absolute; background:var(--coral); color:#fff;
+    font-family:'Baloo 2'; font-weight:800; font-size:14px;
+    padding:12px 16px; border-radius:14px; transform:rotate(7deg);
+    box-shadow:var(--shadow); bottom:28px; right:28px;
+  }
+  .hero-art .core{
+    font-family:'Baloo 2'; font-weight:800; color:#fff; font-size:20px;
+    text-align:center; opacity:0.92; padding:0 40px;
+  }
+
+  /* ---------- Category pills (signature) ---------- */
+  .pills-wrap{
+    max-width:1200px; margin:0 auto; padding:6px 24px 28px;
+  }
+  .pills{
+    display:flex; flex-wrap:wrap; gap:10px;
+  }
+  .pill{
+    font-family:'Baloo 2'; font-weight:600; font-size:14.5px;
+    padding:10px 18px; border-radius:14px; border:none; cursor:pointer;
+    color:var(--teal-dark); background:var(--surface);
+    box-shadow: 0 3px 0 var(--line);
+    transition: transform .08s ease, box-shadow .08s ease, background .15s, color .15s;
+  }
+  .pill:hover{ transform:translateY(-2px); }
+  .pill:active{ transform:translateY(1px); box-shadow:0 1px 0 var(--line); }
+  .pill.active{
+    background:var(--teal); color:#fff; box-shadow:0 3px 0 var(--teal-dark);
+  }
+
+  /* ---------- Grid ---------- */
+  .grid-wrap{ max-width:1200px; margin:0 auto; padding:0 24px 90px; }
+  .count-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom:18px; font-family:'Space Mono'; font-size:13px; opacity:0.65;
+  }
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr));
+    gap:22px;
+  }
+  .card{
+    background:var(--surface); border-radius:20px; overflow:hidden;
+    box-shadow:var(--shadow); display:flex; flex-direction:column;
+    transition: transform .18s ease, box-shadow .18s ease;
+    position:relative;
+  }
+  .card:hover{ transform:translateY(-5px); box-shadow:0 16px 30px rgba(19,40,33,0.16); }
+  .card .imgwrap{
+    position:relative; aspect-ratio:1/1; background:#F2EFE4; overflow:hidden;
+  }
+  .card .imgwrap img{
+    width:100%; height:100%; object-fit:cover;
+    transition:opacity .35s ease;
+  }
+  .card .imgwrap img.img2{ position:absolute; inset:0; opacity:0; }
+  .card:hover .imgwrap img.img2{ opacity:1; }
+  .badge{
+    position:absolute; top:12px; left:-6px;
+    background:var(--coral); color:#fff; font-family:'Baloo 2'; font-weight:700;
+    font-size:12.5px; padding:6px 12px 6px 16px; border-radius:0 8px 8px 0;
+    transform:rotate(-4deg); box-shadow:0 4px 8px rgba(0,0,0,0.18);
+    z-index:2;
+  }
+  .cat-chip{
+    position:absolute; top:12px; right:12px; z-index:2;
+    background:rgba(255,255,255,0.92); color:var(--teal-dark);
+    font-size:11px; font-weight:600; padding:5px 10px; border-radius:999px;
+    letter-spacing:0.02em;
+  }
+  .card-body{ padding:16px 16px 18px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .card-body h3{
+    font-size:15.5px; line-height:1.3; margin:0; font-weight:600;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    min-height:2.6em;
+  }
+  .meta-row{ display:flex; gap:6px; flex-wrap:wrap; }
+  .tag{
+    font-size:10.5px; font-family:'Space Mono'; padding:3px 8px; border-radius:6px;
+    background:var(--bg); color:var(--teal-dark); opacity:0.8;
+  }
+  .price-row{ margin-top:auto; display:flex; align-items:baseline; gap:8px; padding-top:6px; }
+  .price-now{ font-family:'Space Mono'; font-weight:700; font-size:17px; color:var(--teal-dark); }
+  .price-old{ font-family:'Space Mono'; font-size:12.5px; text-decoration:line-through; opacity:0.45; }
+
+  .empty{
+    text-align:center; padding:80px 20px; opacity:0.6; font-family:'Baloo 2'; font-size:18px;
+  }
+
+  footer{
+    border-top:1px solid var(--line); padding:36px 24px 28px; text-align:center;
+  }
+  .foot-links{
+    display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-bottom:16px;
+  }
+  .foot-links a{
+    font-family:'Baloo 2'; font-weight:600; font-size:13.5px; text-decoration:none;
+    padding:9px 16px; border-radius:999px; background:var(--surface); color:var(--teal-dark);
+    box-shadow:0 3px 0 var(--line); display:inline-flex; align-items:center; gap:6px;
+    transition:transform .1s ease;
+  }
+  .foot-links a:hover{ transform:translateY(-2px); }
+  footer .fine{ font-size:12.5px; opacity:0.5; }
+  .wa-btn{
+    display:inline-flex; align-items:center; gap:6px; margin-top:10px;
+    background:#25D366; color:#fff; font-family:'Baloo 2'; font-weight:700;
+    font-size:12.5px; padding:8px 12px; border-radius:10px; text-decoration:none;
+    width:100%; justify-content:center;
+  }
+
+  @media (max-width:820px){
+    .hero{ grid-template-columns:1fr; padding-top:36px; }
+    .hero-art{ height:220px; order:-1; }
+    .nav-inner{ flex-wrap:wrap; }
+    .search{ order:3; max-width:none; flex-basis:100%; }
+    .cart-count{ margin-left:0; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo"><span class="dot"></span>11 Cart Online Store</div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#132821" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="searchInput" type="text" placeholder="Search toys, pools, ride-ons...">
+    </div>
+    <div class="cart-count" id="resultCount">52 products</div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div>
+    <h1>Playtime gear kids <span class="highlight">actually</span> beg for.</h1>
+    <p>From backyard pools to ride-on jeeps, nursery must-haves to rainy-day toys — browse our full lineup and find the next family favorite.</p>
+    <div class="hero-stats">
+      <div><span class="n">52</span><span class="l">products</span></div>
+      <div><span class="n">8</span><span class="l">categories</span></div>
+      <div><span class="n">0-10</span><span class="l">years covered</span></div>
+    </div>
+  </div>
+  <div class="hero-art">
+    <div class="sticker">UP TO 15% OFF</div>
+    <div class="core">Splash. Ride.<br>Nap. Repeat.</div>
+    <div class="sticker2">NEW ARRIVALS</div>
+  </div>
+</section>
+
+<div class="pills-wrap">
+  <div class="pills" id="pillBar"></div>
+</div>
+
+<div class="grid-wrap">
+  <div class="count-row">
+    <span id="showingText">Showing all products</span>
+    <span>Chirpy Kids Co. Catalog</span>
+  </div>
+  <div class="grid" id="productGrid"></div>
+  <div class="empty" id="emptyState" style="display:none;">No products match that search. Try another word or category. 🧸</div>
+</div>
+
+<footer>
+  <div class="foot-links">
+    <a href="https://wa.me/c/94768665158" target="_blank" rel="noopener">💬 WhatsApp Catalog</a>
+    <a href="https://www.facebook.com/share/1DKeoYHP8m/" target="_blank" rel="noopener">📘 Facebook</a>
+    <a href="https://www.instagram.com/11cart.toys" target="_blank" rel="noopener">📸 Instagram</a>
+  </div>
+  <div class="fine">11 Cart Online Store — product photos for illustration; final item may vary slightly. Prices shown in Rs.</div>
+</footer>
+
+<script id="product-data" type="application/json">
+[{"name": "Intex Dura-Beam Standard Single Size Air Mattress - Premium Inflatable Bed for Home", "category": "Inflatables & Pools", "price": 7500.0, "discounted": 6800.0, "discount_pct": 9, "desc": "Experience ultimate comfort with the Intex Dura-Beam Standard Single Air Mattress! Perfect for guests, camping trips, or everyday use at home. Ultra-soft plush top layer for luxurious hotel-like sleep. Advanced Fiber-Tec...", "brand": "Intex", "img": "https://i.imgur.com//ci4NZaI.jpeg", "img2": "https://i.imgur.com/qNBJ4wc.jpeg", "age": "All ages", "material": "PVC"}, {"name": "Intex Dura-Beam Standard Medium Size Air Mattress - Double Inflatable Bed with Fiber-Tech Support for Camping & Home", "category": "Inflatables & Pools", "price": 9500.0, "discounted": 8550.0, "discount_pct": 10, "desc": "Enjoy premium comfort with the Intex Dura-Beam Standard Double Air Mattress. This medium size inflatable bed offers hotel-quality sleep anywhere! Fiber-Tech Construction: Strong internal beams keep the mattress firm and ...", "brand": "Intex", "img": "https://i.imgur.com/XI3p3Mp.jpeg", "img2": "https://m.media-amazon.com/images/I/61qdlh8bPYL._AC_UF894_1000_QL80_FMwebp_.jpg", "age": "All ages", "material": "PVC"}, {"name": "Intex Dura-Beam Standard Large Queen Size Air Mattress - Full Inflatable Bed for Family & Outdoor Adventures", "category": "Inflatables & Pools", "price": 10500.0, "discounted": 9450.0, "discount_pct": 10, "desc": "The Intex Dura-Beam Standard Large Air Mattress delivers spacious comfort for better sleep. Ideal for home guests, camping, or poolside relaxation. Reinforced Fiber-Tech beams for maximum stability and no-sag performance...", "brand": "Intex", "img": "https://i.imgur.com/3pWUwLr.jpeg", "img2": "https://m.media-amazon.com/images/I/61O6nUAkX4L._AC_UF1000_1000_QL80_FMwebp_.jpg", "age": "All ages", "material": "PVC"}, {"name": "Intex Small Manual Hand Pump for Inflatables & Pools - Portable Air Inflator for Small Items", "category": "Inflatables & Pools", "price": 1500.0, "discounted": 1350.0, "discount_pct": 10, "desc": "Compact and efficient Intex Small Hand Pump designed for quick inflation of small air mattresses, pools, toys, and inflatables. Easy to use, no electricity required. Perfect companion for camping gear and backyard pools....", "brand": "Intex", "img": "https://i.imgur.com/VFYx8TM.jpeg", "img2": "", "age": "All ages", "material": "Plastic"}, {"name": "Intex Large Manual Hand Pump for Inflatable Boats", "category": "Inflatables & Pools", "price": 3000.0, "discounted": 2500.0, "discount_pct": 17, "desc": "Powerful Intex Large Manual Hand Pump for faster inflation of larger inflatables like boats, pools, and air mattresses. Ideal for outdoor enthusiasts and family pool owners. Durable plastic build with ergonomic design fo...", "brand": "Intex", "img": "https://i.imgur.com/YfnELlh.jpeg", "img2": "", "age": "All ages", "material": "Plastic"}, {"name": "Intex Bellows Foot Pump for Inflatables - Manual Air Pump with Multiple Nozzles for Pools & Boats", "category": "Inflatables & Pools", "price": 2500.0, "discounted": 2250.0, "discount_pct": 10, "desc": "Intex Bellows Foot Pump: Hands-free manual inflation solution for all your inflatable needs! High air flow capacity with 12-inch design for 20% faster inflation. Bi-directional: Inflates and deflates effortlessly. Includ...", "brand": "Intex", "img": "https://i.imgur.com/UDVZxS4.jpeg", "img2": "https://i.imgur.com/NIQL7yO.jpeg", "age": "All ages", "material": "Plastic"}, {"name": "Bestway Electric Air Pump 130W - Fast Inflator/Deflator for Pools", "category": "Inflatables & Pools", "price": 3200.0, "discounted": 2500.0, "discount_pct": 22, "desc": "Bestway Powerful 130W Electric Air Pump: The ultimate tool for quick setup and takedown of inflatable pools, air mattresses, boats, and more! Dual mode: Inflate and deflate in minutes. 3 nozzle adapters included for vers...", "brand": "Bestway", "img": "https://i.imgur.com/RTHEMda.jpeg", "img2": "https://i.imgur.com/KWxnSWJ.jpeg", "age": "All ages", "material": ""}, {"name": "Intex Excursion 5 Person Inflatable Boat - Durable PVC Raft for Family Lake & River Adventures", "category": "Inflatables & Pools", "price": 138600.0, "discounted": 124740.0, "discount_pct": 10, "desc": "Set sail with the Intex Excursion 5 Person Inflatable Boat! Perfect for family fun on lakes, rivers, or calm waters. Spacious design accommodates up to 5 people comfortably. Made from heavy-duty PVC material for durabili...", "brand": "Intex", "img": "https://i.imgur.com/ReA6iqW.jpeg", "img2": "", "age": "6+ years", "material": "PVC"}, {"name": "Intex Large Above Ground Frame Pool - 4.5m x 2.2m Family Swimming Pool with Steel Frame", "category": "Inflatables & Pools", "price": 149900.0, "discounted": 134910.0, "discount_pct": 10, "desc": "Intex Large Family Above Ground Pool with Rust-Resistant Steel Frame: your backyard oasis! Galvanized steel frame for exceptional strength and longevity. Triple-layer SUPER-TOUGH PVC sidewalls for puncture resistance. Co...", "brand": "Intex", "img": "https://i.imgur.com/faB3Ip4.jpeg", "img2": "https://m.media-amazon.com/images/I/71PaobvYTtL._AC_UF894_1000_QL80_FMwebp_.jpg", "age": "3+ years", "material": "PVC"}, {"name": "Intex Small Above Ground Inflatable Pool - Compact 220cm Family Pool for Toddlers & Kids", "category": "Inflatables & Pools", "price": 54900.0, "discounted": 49410.0, "discount_pct": 10, "desc": "Enjoy summer fun with the Intex Small Inflatable Pool! Ideal for small gardens, patios, or balconies. Perfect for toddlers and young children. Easy to set up and maintain. Durable PVC material with bright, attractive des...", "brand": "Intex", "img": "https://i.imgur.com/GpTO8pY.jpeg", "img2": "https://i.imgur.com/MmmneYC.jpeg", "age": "2+ years", "material": "PVC"}, {"name": "Playpen 2", "category": "Play Equipment", "price": 11550.0, "discounted": 10395.0, "discount_pct": 10, "desc": "Extra-large rectangular playpen for safe and spacious playtime.", "brand": "", "img": "https://i.imgur.com/AdnmBuU.jpeg", "img2": "", "age": "0-4 years", "material": "Plastic & Mesh"}, {"name": "Play Pen High Quality with Balls", "category": "Play Equipment", "price": 13860.0, "discounted": 12474.0, "discount_pct": 10, "desc": "Premium large play pen with balls, keeps your baby safe and entertained.", "brand": "", "img": "https://i.imgur.com/xJkCtZk.jpeg", "img2": "", "age": "0-4 years", "material": "Plastic & Mesh"}, {"name": "Bed Rail", "category": "Safety & Accessories", "price": 7910.0, "discounted": 7119.0, "discount_pct": 10, "desc": "Strong bed rail with soft padding to prevent falls, available in mixed colors and sizes.", "brand": "", "img": "https://i.imgur.com/UtJeocP.jpeg", "img2": "", "age": "2-6 years", "material": "Metal"}, {"name": "Kids/Pet Safety Gate", "category": "Safety & Accessories", "price": 9310.0, "discounted": 8379.0, "discount_pct": 10, "desc": "Retractable safety gate with silicone wall protection for stairs and doors.", "brand": "", "img": "https://i.imgur.com/HOuLgtz.jpeg", "img2": "", "age": "0-6 years", "material": "Metal & Silicone"}, {"name": "Portable Baby Cradle Swing with Mosquito Net Music Vibration Hanging Baby Bed - Model C2560", "category": "Baby Gear", "price": 10430.0, "discounted": 9387.0, "discount_pct": 10, "desc": "Sturdy baby cot with mosquito net option for safe and peaceful sleep.", "brand": "", "img": "https://i.imgur.com/9iUCbDV.jpeg", "img2": "", "age": "0-3 years", "material": "Wood"}, {"name": "Princess Baby Cot with Mosquito Net Canopy Folding Portable Baby Bed for Newborn - Model 207", "category": "Baby Gear", "price": 16660.0, "discounted": 14994.0, "discount_pct": 10, "desc": "Classic wooden baby cot for newborns with excellent ventilation.", "brand": "", "img": "https://i.imgur.com/VEgyqy3.jpeg", "img2": "", "age": "0-3 years", "material": "Wood"}, {"name": "Baby Cradle Swing with Mosquito Net Hanging Toys Music Lights Portable Baby Bed for Newborn - Model H-204", "category": "Baby Gear", "price": 10430.0, "discounted": 9387.0, "discount_pct": 10, "desc": "Stylish baby cot with mosquito net for gentle and safe sleep.", "brand": "", "img": "https://i.imgur.com/FZo7tpD.jpeg", "img2": "", "age": "0-3 years", "material": "Wood"}, {"name": "Foldable Baby Cradle with Mosquito Net Canopy Portable Swing Bed Music Vibration for Infants - Model 2560", "category": "Baby Gear", "price": 10850.0, "discounted": 9765.0, "discount_pct": 10, "desc": "Modern baby cot with strong frame and beautiful design.", "brand": "", "img": "https://i.imgur.com/GqDfo6Y.jpeg", "img2": "", "age": "0-3 years", "material": "Wood"}, {"name": "Portable Baby Cradle Swing with Mosquito Net Music Vibration Hanging Baby Bed for 0-12 Months - Model C2560", "category": "Baby Gear", "price": 11550.0, "discounted": 10395.0, "discount_pct": 10, "desc": "Swinging baby cot with mosquito net for better sleep.", "brand": "", "img": "https://i.imgur.com/ZYrfQHL.jpeg", "img2": "", "age": "0-3 years", "material": "Wood"}, {"name": "Dancing Cactus 1", "category": "Smart & Electronic Toys", "price": 1246.0, "discounted": 1121.4, "discount_pct": 10, "desc": "Funny dancing cactus toy that sings and moves, kids love it!", "brand": "", "img": "https://i.imgur.com/3iZL8oh.jpeg", "img2": "", "age": "3+ years", "material": "Plastic"}, {"name": "Dancing Cactus 2", "category": "Smart & Electronic Toys", "price": 1330.0, "discounted": 1197.0, "discount_pct": 10, "desc": "Funny dancing cactus toy that sings and moves, kids love it!", "brand": "", "img": "https://i.imgur.com/7Ode3hN.jpeg", "img2": "", "age": "3+ years", "material": "Plastic"}, {"name": "Dancing Cactus Flower", "category": "Smart & Electronic Toys", "price": 2310.0, "discounted": 2079.0, "discount_pct": 10, "desc": "Cute dancing cactus flower that sings and dances for endless entertainment.", "brand": "", "img": "https://i.imgur.com/faGBPQb.jpeg", "img2": "", "age": "3+ years", "material": "Plastic"}, {"name": "Cupboard 1", "category": "Furniture & Storage", "price": 3990.0, "discounted": 3591.0, "discount_pct": 10, "desc": "Spacious kids cupboard for clothes and toys, strong and stylish.", "brand": "", "img": "https://i.imgur.com/U97BjCS.jpeg", "img2": "", "age": "All ages", "material": "Plastic"}, {"name": "Cupboard 2", "category": "Furniture & Storage", "price": 5110.0, "discounted": 4599.0, "discount_pct": 10, "desc": "Spacious kids cupboard for clothes and toys, strong and stylish.", "brand": "", "img": "https://i.imgur.com/OXugVDc.jpeg", "img2": "", "age": "All ages", "material": "Plastic"}, {"name": "Table Mate", "category": "Furniture & Storage", "price": 4550.0, "discounted": 4095.0, "discount_pct": 10, "desc": "Foldable Table Mate, perfect for study, meals and play.", "brand": "", "img": "https://i.imgur.com/s7d6gl8.jpeg", "img2": "", "age": "All ages", "material": "Plastic"}, {"name": "Mama Bags", "category": "Baby Gear", "price": 2310.0, "discounted": 2079.0, "discount_pct": 10, "desc": "Stylish and spacious mama bag with multiple pockets for baby essentials.", "brand": "", "img": "https://i.imgur.com/vjivF9G.png", "img2": "https://i.imgur.com/HIb88yN.jpeg", "age": "All ages", "material": "Fabric"}, {"name": "Baby Carrier 1", "category": "Baby Gear", "price": 1806.0, "discounted": 1625.4, "discount_pct": 10, "desc": "Comfortable baby carrier for hands-free carrying of your little one.", "brand": "", "img": "https://i.imgur.com/OQxyfOk.jpeg", "img2": "", "age": "0-12 months", "material": "Fabric"}, {"name": "Baby Carrier 3", "category": "Baby Gear", "price": 10430.0, "discounted": 9387.0, "discount_pct": 10, "desc": "Comfortable baby carrier for hands-free carrying of your little one.", "brand": "", "img": "https://i.imgur.com/uj3WuMY.jpeg", "img2": "", "age": "0-12 months", "material": "Fabric"}, {"name": "Smart Electric Baby Cradle", "category": "Smart & Electronic Toys", "price": 24500.0, "discounted": 22050.0, "discount_pct": 10, "desc": "Smart electric baby cradle with gentle rocking and music for peaceful sleep.", "brand": "", "img": "https://i.imgur.com/5BPucIK.jpeg", "img2": "", "age": "0-12 months", "material": "Plastic & Metal"}, {"name": "Hover Board 8 Bluetooth Music", "category": "Ride On", "price": 46900.0, "discounted": 42210.0, "discount_pct": 10, "desc": "Cool 8-inch hoverboard with Bluetooth music and LED lights.", "brand": "", "img": "https://i.imgur.com/bhf9HnC.jpeg", "img2": "", "age": "6+ years", "material": "Plastic & Metal"}, {"name": "Paddling Car", "category": "Ride On", "price": 18900.0, "discounted": 17010.0, "discount_pct": 10, "desc": "Fun 4-wheel pedal car for safe outdoor adventures.", "brand": "", "img": "https://i.imgur.com/AxFzZdk.jpeg", "img2": "", "age": "3-8 years", "material": "Plastic"}, {"name": "Rechargeable Bakow", "category": "Ride On", "price": 24500.0, "discounted": 22050.0, "discount_pct": 10, "desc": "Powerful 4-way rechargeable ride-on bakow with music and lights.", "brand": "", "img": "https://i.imgur.com/N6Ib6p4.jpeg", "img2": "", "age": "3-8 years", "material": "Plastic & Metal"}, {"name": "MB9169 Kids Ride On Jeep 3 Motors 12V Remote Control Rechargeable Electric Car LED Lights Music Ages 1-6 Years", "category": "Ride On", "price": 27930.0, "discounted": 25137.0, "discount_pct": 10, "desc": "Luxury rechargeable jeep with swing function, RC control and music.", "brand": "", "img": "https://i.imgur.com/WE06TRx.jpeg", "img2": "", "age": "3-8 years", "material": "Plastic & Metal"}, {"name": "MB326 Kids Rechargeable Ride On Jeep 3 Motors 12V Remote Control Mercedes Design LED Lights Ages 1-7 Years", "category": "Ride On", "price": 35840.0, "discounted": 32256.0, "discount_pct": 10, "desc": "Powerful rechargeable jeep with 2 motors for exciting rides.", "brand": "", "img": "https://i.imgur.com/2cYKgsy.jpeg", "img2": "", "age": "3-8 years", "material": "Plastic & Metal"}, {"name": "MB5022 Kids Electric Ride On Jeep 3 Motors 12V Remote Control LED Music Lights Suspension Ages 1-6 Years", "category": "Ride On", "price": 40460.0, "discounted": 36414.0, "discount_pct": 10, "desc": "High-performance rechargeable jeep with 4 motors and RC control.", "brand": "", "img": "https://i.imgur.com/vcnygff.jpeg", "img2": "", "age": "3-8 years", "material": "Plastic & Metal"}, {"name": "MB2323 4 Motors Ride On Jeep with Swing 12V Remote Control Heavy Duty Rechargeable Toy Ages 2-10 Years", "category": "Ride On", "price": 64260.0, "discounted": 57834.0, "discount_pct": 10, "desc": "Premium rechargeable jeep with 4 powerful motors and shock absorbers.", "brand": "", "img": "https://i.imgur.com/d9b2BAI.jpeg", "img2": "", "age": "3-8 years", "material": "Plastic & Metal"}, {"name": "KP906 Kids Ride On Jeep 4 Motors + Swing 12V Remote Control Rechargeable Electric Car Ages 2-10 Years", "category": "Ride On", "price": 78120.0, "discounted": 70308.0, "discount_pct": 10, "desc": "Extra-large rechargeable jeep with 4 motors and realistic design.", "brand": "", "img": "https://i.imgur.com/fraZ9K1.jpeg", "img2": "", "age": "3-8 years", "material": "Plastic & Metal"}, {"name": "Baby Bather", "category": "Baby Gear", "price": 4046.0, "discounted": 3641.4, "discount_pct": 10, "desc": "Soft and safe baby bather with 4 beautiful colors.", "brand": "", "img": "https://i.imgur.com/EWuz0tv.png", "img2": "", "age": "0-12 months", "material": "Plastic"}, {"name": "Baby Rocker", "category": "Play Equipment", "price": 10430.0, "discounted": 9387.0, "discount_pct": 10, "desc": "Infant-to-toddler rocker with music and vibrations for soothing play.", "brand": "", "img": "https://i.imgur.com/kS91rTD.jpeg", "img2": "", "age": "0-18 months", "material": "Plastic & Fabric"}, {"name": "Play Tent", "category": "Play Equipment", "price": 5250.0, "discounted": 4725.0, "discount_pct": 10, "desc": "Fun play tent for imaginative indoor play, 30 pieces per carton.", "brand": "", "img": "https://i.imgur.com/7CBMHtz.png", "img2": "", "age": "2-6 years", "material": "Plastic"}, {"name": "Rubber Horse 4.5 Size", "category": "Play Equipment", "price": 2030.0, "discounted": 1827.0, "discount_pct": 10, "desc": "Fun inflatable rubber horse ride-on toy for active play.", "brand": "", "img": "https://i.imgur.com/g7VLtmi.jpeg", "img2": "", "age": "2-6 years", "material": "Rubber"}, {"name": "Rubber Horse Large With Music", "category": "Play Equipment", "price": 2730.0, "discounted": 2457.0, "discount_pct": 10, "desc": "Large musical rubber horse with lights and sounds.", "brand": "", "img": "https://i.imgur.com/JA1RfWX.jpeg", "img2": "", "age": "2-6 years", "material": "Rubber"}, {"name": "Tolo Car 2", "category": "Play Equipment", "price": 3500.0, "discounted": 3150.0, "discount_pct": 10, "desc": "Cute Tolo push car for toddlers (9 pieces per carton).", "brand": "", "img": "https://i.imgur.com/PLxoBcy.jpeg", "img2": "", "age": "1-3 years", "material": "Plastic"}, {"name": "Mat Slide 2 in 1", "category": "Play Equipment", "price": 36260.0, "discounted": 32634.0, "discount_pct": 10, "desc": "2-in-1 mat slide with climbing and sliding fun.", "brand": "", "img": "https://i.imgur.com/xz2htJr.jpeg", "img2": "", "age": "1-5 years", "material": "Plastic & Fabric"}, {"name": "Mat Slide 4 in 1", "category": "Play Equipment", "price": 47460.0, "discounted": 42714.0, "discount_pct": 10, "desc": "4-in-1 play mat with slide, climbing wall and ball pit.", "brand": "", "img": "https://i.imgur.com/O9HJK2P.jpeg", "img2": "", "age": "1-5 years", "material": "Plastic & Fabric"}, {"name": "Roller Skate Shoes", "category": "Ride On", "price": 8400.0, "discounted": 7560.0, "discount_pct": 10, "desc": "Adjustable roller skate shoes for kids.", "brand": "", "img": "https://i.imgur.com/t1Brsni.jpeg", "img2": "", "age": "4-10 years", "material": "Plastic & Fabric"}, {"name": "Inline Skate Shoes", "category": "Ride On", "price": 8400.0, "discounted": 7560.0, "discount_pct": 10, "desc": "Adjustable inline skate shoes for kids.", "brand": "", "img": "https://i.imgur.com/YAKj71w.jpeg", "img2": "", "age": "4-10 years", "material": "Plastic & Fabric"}, {"name": "Kid's Safety Guard (Knee Elbow Wrist)", "category": "Safety & Accessories", "price": 1190.0, "discounted": 1071.0, "discount_pct": 10, "desc": "Protective knee, elbow and wrist guards for active kids.", "brand": "", "img": "https://i.imgur.com/U35NY0B.jpeg", "img2": "", "age": "3-10 years", "material": "Plastic & Fabric"}, {"name": "Intex Filter Pump", "category": "Inflatables & Pools", "price": 25060.0, "discounted": 22554.0, "discount_pct": 10, "desc": "Efficient Intex filter pump to keep pool water clean and clear.", "brand": "Intex", "img": "https://i.imgur.com/OaO93Zl.jpeg", "img2": "", "age": "All ages", "material": "Plastic"}, {"name": "Baby Commode", "category": "Furniture & Storage", "price": 4900.0, "discounted": 4410.0, "discount_pct": 10, "desc": "Practical baby commode for easy changing and storage.", "brand": "", "img": "https://i.imgur.com/F3dME0c.jpeg", "img2": "", "age": "0-3 years", "material": "Plastic"}, {"name": "Baby Putty", "category": "Learning & Fun Toys", "price": 5950.0, "discounted": 5355.0, "discount_pct": 10, "desc": "Soft and colorful baby putty for sensory play and fine motor skills.", "brand": "", "img": "https://i.imgur.com/BVWCzNs.jpeg", "img2": "", "age": "1-4 years", "material": "Silicone"}, {"name": "Feeding Chair 1", "category": "Baby Gear", "price": 11410.0, "discounted": 10269.0, "discount_pct": 10, "desc": "Comfortable feeding chair with safety harness and tray.", "brand": "", "img": "https://i.imgur.com/lquh6Kk.jpeg", "img2": "", "age": "6-36 months", "material": "Plastic & Metal"}]
+</script>
+<script>
+const products = JSON.parse(document.getElementById('product-data').textContent);
+const CAT_COLORS = {
+  "Inflatables & Pools":"#6FB7D9","Play Equipment":"#FFB627","Safety & Accessories":"#FF6B54",
+  "Baby Gear":"#1F5C52","Smart & Electronic Toys":"#8C6FD9","Furniture & Storage":"#B98650",
+  "Ride On":"#3E9C6E","Learning & Fun Toys":"#E0587A"
+};
+function fmt(n){ return 'Rs. ' + Math.round(n).toLocaleString('en-IN'); }
+
+const grid = document.getElementById('productGrid');
+const pillBar = document.getElementById('pillBar');
+const searchInput = document.getElementById('searchInput');
+const emptyState = document.getElementById('emptyState');
+const showingText = document.getElementById('showingText');
+const resultCount = document.getElementById('resultCount');
+
+let activeCat = 'All';
+
+const cats = ['All', ...Array.from(new Set(products.map(p=>p.category))).sort()];
+cats.forEach(c=>{
+  const btn = document.createElement('button');
+  btn.className = 'pill' + (c==='All' ? ' active' : '');
+  btn.textContent = c;
+  btn.dataset.cat = c;
+  btn.addEventListener('click', ()=>{
+    activeCat = c;
+    document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  });
+  pillBar.appendChild(btn);
+});
+
+function render(){
+  const q = searchInput.value.trim().toLowerCase();
+  const filtered = products.filter(p=>{
+    const matchCat = activeCat==='All' || p.category===activeCat;
+    const matchQ = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || (p.brand||'').toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  grid.innerHTML = '';
+  filtered.forEach(p=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    const badge = p.discount_pct > 0 ? `<div class="badge">${p.discount_pct}% OFF</div>` : '';
+    const chipColor = CAT_COLORS[p.category] || '#1F5C52';
+    card.innerHTML = `
+      <div class="imgwrap">
+        <img src="${p.img}" alt="${p.name}" loading="lazy">
+        ${p.img2 ? `<img class="img2" src="${p.img2}" alt="${p.name}" loading="lazy">` : ''}
+        ${badge}
+        <div class="cat-chip" style="border:1px solid ${chipColor}66;">${p.category}</div>
+      </div>
+      <div class="card-body">
+        <h3>${p.name}</h3>
+        <div class="meta-row">
+          ${p.age ? `<span class="tag">${p.age}</span>` : ''}
+          ${p.material ? `<span class="tag">${p.material}</span>` : ''}
+        </div>
+        <div class="price-row">
+          <span class="price-now">${fmt(p.discounted)}</span>
+          ${p.discount_pct > 0 ? `<span class="price-old">${fmt(p.price)}</span>` : ''}
+        </div>
+        <a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/94768665158?text=${encodeURIComponent('Hi! I\\'m interested in: ' + p.name)}">💬 Enquire on WhatsApp</a>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  emptyState.style.display = filtered.length ? 'none' : 'block';
+  showingText.textContent = activeCat==='All' ? `Showing all ${filtered.length} products` : `Showing ${filtered.length} in ${activeCat}`;
+  resultCount.textContent = `${filtered.length} product${filtered.length!==1?'s':''}`;
+}
+
+searchInput.addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
